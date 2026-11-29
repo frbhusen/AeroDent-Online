@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.auth import login_required, require_permission
 from backend.extensions import db
-from backend.models import Invoice, Patient, Treatment, User
+from backend.models import Invoice, Odontogram, Patient, Treatment, User
 from backend.services.audit import log_activity
 from backend.services.validation import query_int, query_page
 
@@ -368,6 +368,11 @@ def delete_treatment(treatment_id):
             409,
         )
 
+    odontogram_id = treatment.odontogram_id
+    tooth_number = treatment.tooth_number
+    patient_id = treatment.patient_id
+    clinic_id = treatment.clinic_id
+
     log_activity(
         action="treatment_deleted",
         resource_type="treatment",
@@ -380,6 +385,44 @@ def delete_treatment(treatment_id):
     )
     db.session.delete(treatment)
     try:
+        db.session.flush()
+        if odontogram_id is not None:
+            other_treatment_id = db.session.scalar(
+                db.select(Treatment.id).where(
+                    Treatment.clinic_id == clinic_id,
+                    Treatment.odontogram_id == odontogram_id,
+                    Treatment.status != "cancelled",
+                )
+            )
+            if other_treatment_id is None:
+                odontogram_record = db.session.scalar(
+                    db.select(Odontogram).where(
+                        Odontogram.id == odontogram_id,
+                        Odontogram.clinic_id == clinic_id,
+                    )
+                )
+                if odontogram_record is not None:
+                    db.session.delete(odontogram_record)
+        elif tooth_number is not None:
+            other_tooth_treatment = db.session.scalar(
+                db.select(Treatment.id).where(
+                    Treatment.clinic_id == clinic_id,
+                    Treatment.patient_id == patient_id,
+                    Treatment.tooth_number == tooth_number,
+                    Treatment.status != "cancelled",
+                )
+            )
+            if other_tooth_treatment is None:
+                odontogram_record = db.session.scalar(
+                    db.select(Odontogram).where(
+                        Odontogram.clinic_id == clinic_id,
+                        Odontogram.patient_id == patient_id,
+                        Odontogram.tooth_mode == "permanent",
+                        Odontogram.tooth_number == tooth_number,
+                    )
+                )
+                if odontogram_record is not None:
+                    db.session.delete(odontogram_record)
         db.session.commit()
     except IntegrityError:
         db.session.rollback()

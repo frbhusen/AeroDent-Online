@@ -352,6 +352,87 @@ function showUndo(message, action) {
     }, 5000);
 }
 
+function getClinicPrintInfo(doctorId = null) {
+    const rawClinic = state.settings?.clinicName || state.settings?.name || "";
+    const isPlaceholderClinic = !rawClinic || rawClinic === "------ Dental Clinic" || /^Clinic #\d+$/.test(rawClinic);
+    const clinicName = !isPlaceholderClinic
+        ? rawClinic
+        : (rawClinic && rawClinic !== "------ Dental Clinic"
+            ? rawClinic
+            : (state.auth?.user?.clinic_id ? `Clinic #${state.auth.user.clinic_id}` : t("appName")));
+
+    let doctorName = "";
+    if (doctorId) {
+        const matched = (state.doctors || []).find((d) => d.id === doctorId)
+            || (state.staff || []).find((d) => d.id === doctorId);
+        if (matched?.name) doctorName = matched.name;
+    }
+    if (!doctorName) {
+        if (state.auth?.user && (state.auth.user.role === "head_doctor" || state.auth.user.role === "doctor")) {
+            doctorName = state.auth.user.name || "";
+        } else if ((state.doctors || []).length) {
+            doctorName = state.doctors[0].name || "";
+        } else if (state.settings?.doctorName && state.settings.doctorName !== "Dr. ------") {
+            doctorName = state.settings.doctorName;
+        } else if (state.auth?.user?.name) {
+            doctorName = state.auth.user.name;
+        }
+    }
+
+    return {
+        clinicName,
+        doctorName,
+        phone: state.settings?.phone || "",
+        address: state.settings?.address || "",
+    };
+}
+
+function renderPrintHeader({ docTitle, dateStr, doctorId = null, badgeText = "" } = {}) {
+    const info = getClinicPrintInfo(doctorId);
+    const contactParts = [info.phone, info.address].filter(Boolean).map(esc);
+    return `
+        <header class="print-doc-header">
+            <div class="print-header-brand">
+                <div class="print-brand-mark">
+                    <img src="icons/icon-192.png" alt="AeroDent">
+                </div>
+                <div class="print-header-titles">
+                    <span class="print-header-eyebrow">${esc(t("dentistryLabel"))}</span>
+                    <h1 class="print-clinic-name">${esc(info.clinicName)}</h1>
+                    ${info.doctorName ? `<p class="print-doctor-name"><span class="print-doctor-label">${esc(t("doctor"))}:</span> <strong>${esc(info.doctorName)}</strong></p>` : ""}
+                    ${contactParts.length ? `<p class="print-clinic-contact">${contactParts.join(" · ")}</p>` : ""}
+                </div>
+            </div>
+            <div class="print-header-meta">
+                <div class="print-doc-badge">${esc(docTitle || t("invoice"))}</div>
+                <div class="print-doc-date">${esc(t("date"))}: <strong>${esc(dateStr || today())}</strong></div>
+                ${badgeText ? `<div class="print-doc-sub">${esc(badgeText)}</div>` : ""}
+            </div>
+        </header>
+    `;
+}
+
+function renderPrintFooter(doctorId = null) {
+    const info = getClinicPrintInfo(doctorId);
+    return `
+        <footer class="print-doc-footer">
+            <div class="print-footer-sign">
+                <div class="print-signature-box">
+                    <span class="print-signature-line"></span>
+                    <span class="print-signature-label">${esc(t("doctorSignature"))}${info.doctorName ? ` · ${esc(info.doctorName)}` : ""}</span>
+                </div>
+            </div>
+            <div class="print-footer-brand">
+                <div class="print-aerodent-mark">
+                    <img src="icons/icon-192.png" alt="AeroDent">
+                    <span>Made using <strong>AeroDent</strong></span>
+                </div>
+                <span class="print-aerodent-tagline">AeroDent · ${esc(t("tagline"))}</span>
+            </div>
+        </footer>
+    `;
+}
+
 
 
 

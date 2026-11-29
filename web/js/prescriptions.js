@@ -89,6 +89,7 @@ function renderPrescriptions() {
     const readOnly = window.AERODENT_ONLINE && prescriptionPatient && !editable ? `<p class="muted">${t("readOnly")}</p>` : "";
 
     let contentHtml = "";
+    let printCardsHtml = "";
     if (state.prescriptionLoading) {
         contentHtml = `<p class="muted">${t("loading")}</p>`;
     } else if (state.prescriptionError) {
@@ -100,42 +101,85 @@ function renderPrescriptions() {
     } else {
         contentHtml = safePrescriptions.map((item) => `
             <div class="prescription-row">
-                <div>
-                    <b>${item.medications.map((m) => esc(m.name)).join(", ")}</b>
-                    <small>${esc(item.date)} · ${item.medications.length} ${t("medication")}</small>
+                <div class="prescription-row-content">
+                    <div class="prescription-row-header">
+                        <small class="prescription-date-badge">📅 ${esc(item.date)} · ${item.medications.length} ${t("medication")}</small>
+                    </div>
+                    <div class="prescription-row-meds">
+                        ${item.medications.map((m) => `
+                            <div class="prescription-med-summary">
+                                <b>💊 ${esc(m.name)}</b>
+                                <div class="prescription-med-details muted">
+                                    ${[
+                                        m.dosage ? `<span><b>${esc(t("dosage"))}:</b> ${esc(m.dosage)}</span>` : "",
+                                        m.frequency ? `<span><b>${esc(t("frequency"))}:</b> ${esc(m.frequency)}</span>` : "",
+                                        m.duration ? `<span><b>${esc(t("duration"))}:</b> ${esc(m.duration)}</span>` : "",
+                                        m.instructions ? `<span><b>${esc(t("instructions"))}:</b> ${esc(m.instructions)}</span>` : "",
+                                    ].filter(Boolean).join(" · ")}
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                    ${item.notes ? `<div class="prescription-row-notes muted"><b>${esc(t("notes"))}:</b> ${esc(item.notes)}</div>` : ""}
                 </div>
                 <div class="prescription-actions">
                     ${editable ? `<button class="button button-ghost" data-edit-prescription="${item.id}">${t("edit")}</button>` : ""}
                     ${editable ? `<button class="button button-ghost" data-delete-prescription="${item.id}">×</button>` : ""}
-                    <button class="button button-ghost" data-print-prescription="${item.id}">${t("print")}</button>
+                    <button class="button button-ghost" data-print-prescription="${item.id}">⌁ ${t("print")}</button>
                 </div>
             </div>
-            <div class="prescription-print ${state.printPrescriptionId === item.id ? "active" : ""}">
-                <header>
-                    <h1>${esc(state.settings.clinicName || state.settings.name || t("appName"))}</h1>
-                    <p>${esc(state.settings.doctorName || "")}</p>
-                </header>
-                <h2>${t("prescriptions")}</h2>
-                <p><b>${t("patient")}:</b> ${esc(prescriptionPatient?.name || "")}</p>
-                <p><b>${t("date")}:</b> ${esc(item.date)}</p>
-                <hr>
-                ${item.medications.map((m) => `
-                    <div class="prescription-medication">
-                        <h3>${esc(m.name)}</h3>
-                        <p>${t("dosage")}: ${esc(m.dosage || "—")} · ${t("frequency")}: ${esc(m.frequency || "—")} · ${t("duration")}: ${esc(m.duration || "—")}</p>
-                        <p>${t("instructions")}: ${esc(m.instructions || "—")}</p>
+        `).join("");
+
+        printCardsHtml = safePrescriptions.map((item) => `
+            <div class="card prescription-print ${state.printPrescriptionId === item.id ? "active" : ""}">
+                ${renderPrintHeader({ docTitle: t("prescriptions"), dateStr: item.date, doctorId: item.doctorId, badgeText: "℞" })}
+                <div class="patient-summary">
+                    <div>
+                        <h3>${esc(prescriptionPatient?.name || t("selectPatient"))}</h3>
+                        <p>${t("prescriptions")} · ${esc(item.date)}${prescriptionPatient?.phone ? ` · ${esc(prescriptionPatient.phone)}` : ""}</p>
                     </div>
-                `).join("")}
-                <hr>
-                <p>${esc(item.notes || "")}</p>
-                <footer>${esc(state.settings.doctorName || "")}</footer>
+                    <span class="badge badge-blue">℞</span>
+                </div>
+                <div class="table-wrap" style="margin-top: 12px;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>${t("medication")}</th>
+                                <th>${t("dosage")}</th>
+                                <th>${t("frequency")}</th>
+                                <th>${t("duration")}</th>
+                                <th>${t("instructions")}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${item.medications.map((m, idx) => `
+                                <tr>
+                                    <td>${idx + 1}</td>
+                                    <td><strong>${esc(m.name)}</strong></td>
+                                    <td>${esc(m.dosage || "—")}</td>
+                                    <td>${esc(m.frequency || "—")}</td>
+                                    <td>${esc(m.duration || "—")}</td>
+                                    <td>${esc(m.instructions || "—")}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+                ${item.notes ? `
+                    <div class="prescription-print-notes">
+                        <strong>${esc(t("notes"))}:</strong>
+                        <p>${esc(item.notes)}</p>
+                    </div>
+                ` : ""}
+                ${renderPrintFooter(item.doctorId)}
             </div>
         `).join("");
     }
 
     return `
         <section class="content-grid prescriptions-screen">
-            <div class="card">
+            <div class="card print-hidden">
                 <div class="card-heading">
                     <h2>${t("prescriptions")}</h2>
                     ${editable ? `
@@ -154,7 +198,7 @@ function renderPrescriptions() {
                 ${readOnly}
                 ${contentHtml}
             </div>
-            <div class="card">
+            <div class="card print-hidden">
                 <div class="card-heading">
                     <h2>${t("commonMedications")}</h2>
                 </div>
@@ -169,6 +213,7 @@ function renderPrescriptions() {
                     `).join("")}
                 </div>
             </div>
+            ${printCardsHtml}
         </section>
     `;
 }
@@ -232,6 +277,18 @@ function prescriptionForm(record) {
         <datalist id="commonDentalMedsList">
             ${COMMON_DENTAL_MEDICATIONS.map((m) => `<option value="${esc(m.name)}">${esc(m.dosage)} · ${esc(m.frequency)}</option>`).join("")}
         </datalist>
+        <div class="full-span">
+            <label class="med-label">${t("commonMedications")}</label>
+            <div class="quick-med-list" id="modalQuickMedList" style="margin-top: 6px; margin-bottom: 4px;">
+                ${COMMON_DENTAL_MEDICATIONS.map((med) => `
+                    <button type="button" class="quick-med-chip" data-quick-med="${esc(med.name)}" data-dosage="${esc(med.dosage)}" data-frequency="${esc(med.frequency)}" data-duration="${esc(med.duration)}" data-instructions="${esc(med.instructions)}">
+                        <span>💊</span>
+                        <span>${esc(med.name)}</span>
+                        <small class="muted">(${esc(med.dosage)})</small>
+                    </button>
+                `).join("")}
+            </div>
+        </div>
         <div id="prescriptionMedications" class="prescription-medications-list full-span">
             ${medications.map((medication, index) => prescriptionMedicationFields(medication, index)).join("")}
         </div>
@@ -249,6 +306,45 @@ function prescriptionForm(record) {
             <button class="button button-primary" type="submit">${t("save")}</button>
         </div>
     `;
+}
+
+function findPresetMedication(name) {
+    const query = String(name || "").trim().toLowerCase();
+    if (!query) return null;
+    return COMMON_DENTAL_MEDICATIONS.find((m) => m.name.toLowerCase() === query) || null;
+}
+
+function populateMedicationCard(card, preset) {
+    if (!card || !preset) return;
+    const nameInput = card.querySelector('input[name^="name"]');
+    const dosageInput = card.querySelector('input[name^="dosage"]');
+    const freqInput = card.querySelector('input[name^="frequency"]');
+    const durInput = card.querySelector('input[name^="duration"]');
+    const instrInput = card.querySelector('input[name^="instructions"]');
+    if (nameInput) nameInput.value = preset.name || "";
+    if (dosageInput) dosageInput.value = preset.dosage || "";
+    if (freqInput) freqInput.value = preset.frequency || "";
+    if (durInput) durInput.value = preset.duration || "";
+    if (instrInput) instrInput.value = preset.instructions || "";
+}
+
+function applyQuickMedicationPreset(med) {
+    const modalForm = $("#rxForm");
+    const container = $("#prescriptionMedications");
+    if (modalForm && container) {
+        const cards = [...container.querySelectorAll(".prescription-edit-medication")];
+        const emptyCard = cards.find((card) => !card.querySelector('input[name^="name"]')?.value.trim());
+        if (emptyCard) {
+            populateMedicationCard(emptyCard, med);
+        } else {
+            const index = cards.length;
+            container.insertAdjacentHTML("beforeend", prescriptionMedicationFields(med, index));
+            bindPrescriptionMedicationControls();
+        }
+        toast(`${med.name} ${t("added")}`);
+    } else {
+        addPrescription(med);
+    }
 }
 
 function renumberMedications() {
@@ -296,6 +392,32 @@ function bindPrescriptionMedicationControls() {
             }
         };
     });
+
+    container.querySelectorAll('input[name^="name"]').forEach((nameInput) => {
+        const handlePresetMatch = () => {
+            const preset = findPresetMedication(nameInput.value);
+            if (!preset) return;
+            const card = nameInput.closest(".prescription-edit-medication");
+            if (card) populateMedicationCard(card, preset);
+        };
+        nameInput.oninput = handlePresetMatch;
+        nameInput.onchange = handlePresetMatch;
+    });
+
+    const modalQuickList = $("#modalQuickMedList");
+    if (modalQuickList) {
+        modalQuickList.querySelectorAll(".quick-med-chip").forEach((chip) => {
+            chip.onclick = () => {
+                applyQuickMedicationPreset({
+                    name: chip.dataset.quickMed || "",
+                    dosage: chip.dataset.dosage || "",
+                    frequency: chip.dataset.frequency || "",
+                    duration: chip.dataset.duration || "",
+                    instructions: chip.dataset.instructions || "",
+                });
+            };
+        });
+    }
 }
 
 function collectPrescriptionMedications() {

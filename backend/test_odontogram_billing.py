@@ -204,6 +204,21 @@ def run_odontogram_billing_tests():
                 assert res.json["billing"]["fee"] == "120.00" and res.json["billing"]["invoice_id"] is None
                 print("PASS: Price list and auto-invoice setting are served, validated and honoured.")
 
+                # 11. Deleting an invoice removes its linked treatment and clears the odontogram tooth
+                res = client.put(url("permanent", 20), json={"condition": "rct", "fee": "120", "create_invoice": True})
+                assert res.status_code == 201
+                del_invoice_id = res.json["billing"]["invoice_id"]
+                del_treatment_id = res.json["billing"]["treatment_id"]
+                assert del_invoice_id is not None and del_treatment_id is not None
+                res = client.delete(f"/api/invoices/{del_invoice_id}")
+                assert res.status_code == 204
+                db.session.expire_all()
+                assert db.session.get(Invoice, del_invoice_id) is None
+                assert db.session.get(Treatment, del_treatment_id) is None
+                res = client.get(f"/api/patients/{patient_id}/odontogram")
+                assert not any(r["tooth_number"] == 20 for r in res.json["data"])
+                print("PASS: Deleting an invoice removes its linked treatment and odontogram tooth record.")
+
             with app.test_client() as client:
                 client.post("/api/auth/login", json={"email": secretary_email, "password": TEST_PASSWORD})
                 res = client.put(url("permanent", 15), json={"condition": "filling"})

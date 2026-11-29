@@ -787,12 +787,77 @@
   margin-top: 4px;
 }
 
+.prescription-row-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prescription-row-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prescription-date-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary) !important;
+  background: rgba(2, 132, 199, 0.08);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-top: 0 !important;
+}
+
+.prescription-row-meds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prescription-med-summary {
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 8px;
+}
+
+.prescription-med-summary > b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.prescription-med-details {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.prescription-row-notes {
+  font-size: 12.5px;
+  padding: 6px 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  color: #92400e;
+}
+
 .prescription-actions {
   display: flex;
   gap: 6px;
+  align-self: flex-start;
 }
 
-.prescription-print {
+.prescription-print,
+.print-only {
   display: none;
 }
 
@@ -974,65 +1039,6 @@
   color: var(--primary);
   background: rgba(2, 132, 199, 0.06);
   transform: translateY(-1px);
-}
-
-@media print {
-  body.printing-prescription * {
-    visibility: hidden !important;
-  }
-
-  body.printing-prescription .prescription-print.active,
-  body.printing-prescription .prescription-print.active * {
-    visibility: visible !important;
-  }
-
-  body.printing-prescription .prescription-print.active {
-    display: block !important;
-    position: absolute;
-    inset: 0;
-    padding: 24mm 20mm;
-    background: #fff;
-    color: #000;
-    font-family: Arial, sans-serif;
-  }
-
-  .prescription-print header {
-    text-align: center;
-    border-bottom: 2px solid #0369a1;
-    padding-bottom: 12px;
-  }
-
-  .prescription-print h1 {
-    font-size: 22px;
-    margin: 0;
-  }
-
-  .prescription-print h2 {
-    font-size: 20px;
-    text-align: center;
-    margin: 20px 0;
-  }
-
-  .prescription-medication {
-    padding: 12px 0;
-    border-bottom: 1px solid #cbd5e1;
-  }
-
-  .prescription-medication h3 {
-    margin: 0 0 7px;
-    font-size: 16px;
-  }
-
-  .prescription-medication p {
-    margin: 4px 0;
-    font-size: 13px;
-  }
-
-  .prescription-print footer {
-    margin-top: 55mm;
-    border-top: 1px solid #94a3b8;
-    padding-top: 8px;
-  }
 }
 
 .primary-odontogram .teeth-row {
@@ -3933,7 +3939,7 @@ body.is-super-admin .main {
 }
 
 /* ==========================================================================
-   Prescription & Invoice Print Styles
+   Prescription & Invoice Unified Print Styles
    ========================================================================== */
 .prescription-print {
   display: none;
@@ -3942,11 +3948,17 @@ body.is-super-admin .main {
 @media print {
   /* Hide application shell, sidebars, headers, floating modals, and buttons */
   .sidebar,
+  .topbar,
   .top-bar,
+  header.topbar,
   header.top-bar,
+  .page-heading,
+  .app-footer,
+  .print-hidden,
   .treatment-patient-picker,
   .quick-med-list,
   .pagination,
+  .patient-pagination,
   .btn-admin-action,
   .appointment-actions,
   .keyboard-shortcuts-card,
@@ -3968,122 +3980,287 @@ body.is-super-admin .main {
   body {
     background: #ffffff !important;
     color: #0f172a !important;
-    font-size: 11pt !important;
-    line-height: 1.4 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
     margin: 0 !important;
     padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .app-shell,
+  .workspace,
+  .main,
   .main-content,
+  #view,
   .content-grid {
     display: block !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+    background: #ffffff !important;
   }
 
-  /* Specific Prescription Print Mode */
-  body.printing-prescription .card,
-  body.printing-prescription .content-grid > * {
+  .print-only {
+    display: block !important;
+  }
+
+  /* Hide non-target cards in both Invoice and Prescription print modes */
+  body.printing-invoice .card:not(.invoice-print),
+  body.printing-prescription .card:not(.prescription-print),
+  body.printing-prescription .prescription-print:not(.active) {
     display: none !important;
   }
 
+  /* Identical document frame for both Invoice and Prescription printouts */
+  body.printing-invoice .invoice-print,
   body.printing-prescription .prescription-print.active {
     display: block !important;
     background: #ffffff !important;
-    border: 2px solid #334155 !important;
-    border-radius: 8px !important;
-    padding: 16mm 18mm !important;
-    margin: 10mm auto !important;
-    max-width: 180mm !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 4px solid #0284c7 !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
-  }
-
-  .prescription-print header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-  }
-
-  .prescription-print header h1 {
-    font-size: 18pt !important;
-    margin: 0 0 4px 0 !important;
-    color: #0f172a !important;
-  }
-
-  .prescription-print header p {
-    font-size: 11pt !important;
-    margin: 0 !important;
-    color: #475569 !important;
-  }
-
-  .prescription-print h2 {
-    font-size: 14pt !important;
-    margin: 12px 0 !important;
-    color: #0369a1 !important;
-  }
-
-  .prescription-medication {
-    border-bottom: 1px dashed #cbd5e1;
-    padding: 8px 0;
-  }
-
-  .prescription-medication:last-of-type {
-    border-bottom: none;
-  }
-
-  .prescription-medication h3 {
-    font-size: 12pt !important;
-    margin: 0 0 2px 0 !important;
-    color: #0f172a !important;
-  }
-
-  .prescription-print footer {
-    margin-top: 32px;
-    padding-top: 16px;
-    border-top: 1px solid #cbd5e1;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    font-size: 10pt;
-    color: #5b6b80;
-  }
-
-  /* Specific Invoice Print Mode */
-  body.printing-invoice .card:not(.invoice-print) {
-    display: none !important;
-  }
-
-  body.printing-invoice .invoice-print {
-    display: block !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 12mm 15mm !important;
-    margin: 0 auto !important;
+    padding: 12mm 14mm !important;
+    margin: 6mm auto !important;
     max-width: 190mm !important;
   }
 
-  .invoice-print .data-table {
+  /* Unified Themed Print Header */
+  .print-doc-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #0b2942 0%, #0f3656 100%) !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    border-bottom: 3px solid #0284c7;
+  }
+
+  .print-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .print-brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+
+  .print-brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .print-header-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .print-header-eyebrow {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #7dd3fc !important;
+    font-weight: 700;
+  }
+
+  .print-clinic-name {
+    font-size: 16pt !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    color: #ffffff !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-doctor-name {
+    font-size: 10.5pt !important;
+    margin: 2px 0 0 0 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .print-doctor-name strong {
+    color: #ffffff !important;
+  }
+
+  .print-clinic-contact {
+    font-size: 9pt !important;
+    margin: 2px 0 0 0 !important;
+    color: #cbd5e1 !important;
+  }
+
+  .print-header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    text-align: end;
+  }
+
+  .print-doc-badge {
+    display: inline-block;
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    font-size: 10pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .print-doc-date {
+    font-size: 9.5pt;
+    color: #e2e8f0 !important;
+  }
+
+  .print-doc-sub {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #7dd3fc !important;
+  }
+
+  /* Unified Patient Summary & Tables for Invoice & Prescription */
+  .invoice-print .patient-summary,
+  .prescription-print .patient-summary {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-inline-start: 4px solid #0284c7 !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .invoice-print .table-wrap,
+  .prescription-print .table-wrap {
+    overflow: visible !important;
+    background: none !important;
+  }
+
+  .invoice-print .data-table,
+  .prescription-print .data-table {
     border-collapse: collapse !important;
     width: 100% !important;
-    margin-top: 12px !important;
+    margin-top: 8px !important;
   }
 
   .invoice-print .data-table th,
-  .invoice-print .data-table td {
-    border: 1px solid #94a3b8 !important;
-    padding: 6px 10px !important;
+  .invoice-print .data-table td,
+  .prescription-print .data-table th,
+  .prescription-print .data-table td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 7px 10px !important;
     color: #0f172a !important;
+    font-size: 9.5pt !important;
   }
 
-  .invoice-print .data-table th {
+  .invoice-print .data-table th,
+  .prescription-print .data-table th {
     background: #f1f5f9 !important;
+    color: #0b2942 !important;
     font-weight: 700 !important;
+  }
+
+  .prescription-print-notes {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 9.5pt;
+  }
+
+  .prescription-print-notes p {
+    margin: 4px 0 0 0;
+    color: #334155;
+  }
+
+  /* Unified Themed Print Footer */
+  .print-doc-footer {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .print-footer-sign {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+  }
+
+  .print-signature-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 180px;
+  }
+
+  .print-signature-line {
+    display: block;
+    width: 100%;
+    height: 28px;
+    border-bottom: 1px dashed #64748b;
+    margin-bottom: 5px;
+  }
+
+  .print-signature-label {
+    font-size: 8.5pt;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .print-footer-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 8.5pt;
+    color: #475569 !important;
+  }
+
+  .print-aerodent-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #0b2942 !important;
+    font-weight: 600;
+  }
+
+  .print-aerodent-mark img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .print-aerodent-mark strong {
+    color: #0284c7 !important;
+    font-weight: 800;
+  }
+
+  .print-aerodent-tagline {
+    color: #64748b !important;
+    font-size: 8pt;
   }
 }
 

@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.auth import login_required, require_permission
 from backend.extensions import db
-from backend.models import Invoice, Patient, Treatment
+from backend.models import Invoice, Odontogram, Patient, Treatment
 from backend.services.audit import log_activity
 from backend.services.validation import query_int, query_page
 
@@ -288,9 +288,65 @@ def delete_invoice(invoice_id):
         return _error("Invoice not found.", 404)
     deleted_patient_id = invoice.patient_id
     deleted_amount = float(invoice.amount)
+    linked_treatment_id = invoice.treatment_id
+    clinic_id = invoice.clinic_id
 
     db.session.delete(invoice)
     try:
+        db.session.flush()
+        if linked_treatment_id is not None:
+            other_invoice_id = db.session.scalar(
+                db.select(Invoice.id).where(
+                    Invoice.clinic_id == clinic_id,
+                    Invoice.treatment_id == linked_treatment_id,
+                )
+            )
+            if other_invoice_id is None:
+                treatment = _scoped_treatment(linked_treatment_id)
+                if treatment is not None:
+                    odontogram_id = treatment.odontogram_id
+                    tooth_number = treatment.tooth_number
+                    patient_id = treatment.patient_id
+                    db.session.delete(treatment)
+                    db.session.flush()
+                    if odontogram_id is not None:
+                        other_treatment_id = db.session.scalar(
+                            db.select(Treatment.id).where(
+                                Treatment.clinic_id == clinic_id,
+                                Treatment.odontogram_id == odontogram_id,
+                                Treatment.status != "cancelled",
+                            )
+                        )
+                        if other_treatment_id is None:
+                            odontogram_record = db.session.scalar(
+                                db.select(Odontogram).where(
+                                    Odontogram.id == odontogram_id,
+                                    Odontogram.clinic_id == clinic_id,
+                                )
+                            )
+                            if odontogram_record is not None:
+                                db.session.delete(odontogram_record)
+                    elif tooth_number is not None:
+                        other_tooth_treatment = db.session.scalar(
+                            db.select(Treatment.id).where(
+                                Treatment.clinic_id == clinic_id,
+                                Treatment.patient_id == patient_id,
+                                Treatment.tooth_number == tooth_number,
+                                Treatment.status != "cancelled",
+                            )
+                        )
+                        if other_tooth_treatment is None:
+                            odontogram_record = db.session.scalar(
+                                db.select(Odontogram).where(
+                                    Odontogram.clinic_id == clinic_id,
+                                    Odontogram.patient_id == patient_id,
+                                    Odontogram.tooth_mode == "permanent",
+                                    Odontogram.tooth_number == tooth_number,
+                                )
+                            )
+                            if odontogram_record is not None:
+                                db.session.delete(odontogram_record)
+
         log_activity(
             action="invoice_deleted",
             resource_type="invoice",

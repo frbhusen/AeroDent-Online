@@ -153,8 +153,104 @@ function renderOdontogram() {
     return `<section class="card workspace-card"><div class="workspace-toolbar"><div><div class="eyebrow">${t("odontogram")}</div><h2>${patient ? esc(patient.name) : t("selectPatient")}</h2><div class="field odontogram-patient-picker"><label>${t("patient")}</label><select id="odontogramPatientSelect"><option value="">${t("selectPatient")}</option>${patientOptions}</select></div></div><div class="segmented"><button class="${!primary ? "active" : ""}" data-mode="permanent">${t("permanent")}</button><button class="${primary ? "active" : ""}" data-mode="primary">${t("primary")}</button></div></div><div class="odontogram-wrap ${primary ? "primary-odontogram" : ""}">${status}<div class="arch-title">${t("maxillary")}</div><div class="odontogram-direction-labels"><span class="right">${t("right")}</span><span class="left">${t("left")}</span></div>${archRow(upperNumbers(primary), t("right"), t("left"))}<div class="arch-title" style="margin-top:26px">${t("mandibular")}</div>${archRow(lowerNumbers(primary), t("right"), t("left"))}<div class="legend">${[["healthy", "healthy"], ["decay", "decay"], ["filling", "filling"], ["crown", "crown"], ["rct", "rct"], ["extract", "extract"], ["implant", "implant"]].map(([color, key]) => `<span><i style="background:var(--${color === "healthy" ? "surface" : color})"></i>${t(key)}</span>`).join("")}</div></div></section>`;
 }
 
-// Universal numbering viewed facing the patient: the patient's right is on the screen's left.
-// Upper arch 1 -> 16 (A -> J); lower arch 32 -> 17 (T -> K), so tooth 32 sits under tooth 1.
+// International FDI (ISO 3950) tooth numbering and anatomical nomenclature.
+// Internal tooth numbers remain 1..32 (permanent) and 1..20 (primary) for API & DB storage,
+// while the UI displays FDI two-digit tooth numbers (11..48 permanent, 51..85 primary) and full anatomical names.
+function toFdiTooth(mode, number) {
+    const n = Number(number);
+    if (!Number.isInteger(n)) return number;
+    if (mode === "primary") {
+        if (n >= 1 && n <= 5) return 56 - n;   // 1..5 (A..E) -> 55..51
+        if (n >= 6 && n <= 10) return 55 + n;  // 6..10 (F..J) -> 61..65
+        if (n >= 11 && n <= 15) return 86 - n; // 11..15 (K..O) -> 75..71
+        if (n >= 16 && n <= 20) return 65 + n; // 16..20 (P..T) -> 81..85
+        return n;
+    }
+    if (n >= 1 && n <= 8) return 19 - n;       // 1..8 -> 18..11 (Upper Right, Quadrant 1)
+    if (n >= 9 && n <= 16) return 12 + n;      // 9..16 -> 21..28 (Upper Left, Quadrant 2)
+    if (n >= 17 && n <= 24) return 55 - n;     // 17..24 -> 38..31 (Lower Left, Quadrant 3)
+    if (n >= 25 && n <= 32) return 16 + n;     // 25..32 -> 41..48 (Lower Right, Quadrant 4)
+    return n;
+}
+
+function primaryLetterToFdi(letter) {
+    const code = String(letter || "").toUpperCase().charCodeAt(0) - 64;
+    return code >= 1 && code <= 20 ? toFdiTooth("primary", code) : letter;
+}
+
+function toothAnatomyByFdi(fdiNumber) {
+    const fdi = Number(fdiNumber);
+    const quad = Math.floor(fdi / 10);
+    const pos = fdi % 10;
+    const isPrimary = quad >= 5 && quad <= 8;
+
+    const permanentTypes = {
+        1: ["toothTypeCentralIncisor", true],
+        2: ["toothTypeLateralIncisor", true],
+        3: ["toothTypeCanine", false],
+        4: ["toothTypeFirstPremolar", false],
+        5: ["toothTypeSecondPremolar", false],
+        6: ["toothTypeFirstMolar", true],
+        7: ["toothTypeSecondMolar", true],
+        8: ["toothTypeThirdMolar", true],
+    };
+    const primaryTypes = {
+        1: ["toothTypePrimaryCentralIncisor", true],
+        2: ["toothTypePrimaryLateralIncisor", true],
+        3: ["toothTypePrimaryCanine", false],
+        4: ["toothTypePrimaryFirstMolar", true],
+        5: ["toothTypePrimarySecondMolar", true],
+    };
+
+    const typeEntry = isPrimary ? primaryTypes[pos] : permanentTypes[pos];
+    if (!typeEntry) return "";
+    const [typeKey, isFem] = typeEntry;
+
+    const quadMap = {
+        1: isFem ? "quadMaxRightFem" : "quadMaxRight",
+        2: isFem ? "quadMaxLeftFem" : "quadMaxLeft",
+        3: isFem ? "quadMandLeftFem" : "quadMandLeft",
+        4: isFem ? "quadMandRightFem" : "quadMandRight",
+        5: isFem ? "quadMaxRightFem" : "quadMaxRight",
+        6: isFem ? "quadMaxLeftFem" : "quadMaxLeft",
+        7: isFem ? "quadMandLeftFem" : "quadMandLeft",
+        8: isFem ? "quadMandRightFem" : "quadMandRight",
+    };
+    const quadKey = quadMap[quad];
+    if (!quadKey) return t(typeKey);
+
+    return currentLanguage === "ar"
+        ? `${t(typeKey)} ${t(quadKey)}`
+        : `${t(quadKey)} ${t(typeKey)}`;
+}
+
+function toothAnatomyName(mode, number) {
+    const fdi = toFdiTooth(mode, number);
+    return toothAnatomyByFdi(fdi);
+}
+
+function formatToothDisplay(number, mode = "permanent") {
+    if (number === null || number === undefined || number === "") return "";
+    return String(toFdiTooth(mode, number));
+}
+
+function fdiToothSelectOptions(selectedInternalNumber = null) {
+    const selected = Number(selectedInternalNumber) || null;
+    const order = [
+        ...upperNumbers(false),
+        ...lowerNumbers(false),
+    ];
+    return order.map((internalNum) => {
+        const fdi = toFdiTooth("permanent", internalNum);
+        const anatomy = toothAnatomyName("permanent", internalNum);
+        const isSelected = selected === internalNum ? "selected" : "";
+        return `<option value="${internalNum}" ${isSelected}>#${fdi} — ${esc(anatomy)}</option>`;
+    }).join("");
+}
+
+// Viewed facing the patient: the patient's right is on the screen's left.
+// Upper arch internal 1 -> 16 (FDI 18..11 | 21..28; primary 55..51 | 61..65);
+// Lower arch internal 32 -> 17 (FDI 48..41 | 31..38; primary 85..81 | 71..75).
 function upperNumbers(primary) {
     return Array.from({ length: primary ? 10 : 16 }, (_, index) => index + 1);
 }
@@ -180,8 +276,9 @@ function tooth(number, positionIndex, rowLength) {
     const patient = state.selectedPatient;
     const record = findOdontogramRecord(patient?.id, state.toothMode, number);
     const condition = record?.condition || "healthy";
-    const label = primary ? String.fromCharCode(64 + number) : number;
-    return `<button class="tooth ${primary ? "primary-tooth " : ""}${condition}" data-tooth="${number}" title="${t("tooth")} ${label}" ${patient ? "" : "disabled"}><span class="tooth-visual">${TOOTH_SHAPES[toothShapeType(positionIndex, rowLength)]}<span class="tooth-mark"></span></span><span class="tooth-label">${label}</span></button>`;
+    const fdi = toFdiTooth(state.toothMode, number);
+    const anatomy = toothAnatomyName(state.toothMode, number);
+    return `<button class="tooth ${primary ? "primary-tooth " : ""}${condition}" data-tooth="${number}" title="#${fdi} · ${esc(anatomy)}" ${patient ? "" : "disabled"}><span class="tooth-visual">${TOOTH_SHAPES[toothShapeType(positionIndex, rowLength)]}<span class="tooth-mark"></span></span><span class="tooth-label">${fdi}</span></button>`;
 }
 
 async function openTooth(number) {
@@ -192,8 +289,9 @@ async function openTooth(number) {
     }
     state.selectedTooth = number;
     const record = findOdontogramRecord(patient.id, state.toothMode, number);
-    $("#drawerTooth").textContent = `#${number}`;
-    $("#drawerAnatomy").textContent = currentLanguage === "ar" ? "رحى علوية / سفلية" : "Molar · clinical surface";
+    const fdi = toFdiTooth(state.toothMode, number);
+    $("#drawerTooth").textContent = `#${fdi}`;
+    $("#drawerAnatomy").textContent = toothAnatomyName(state.toothMode, number);
     const readOnly = window.AERODENT_ONLINE
         && (!hasPermission("odontogram.update") || state.odontogramReadOnly);
     renderToothBilling(readOnly, record);

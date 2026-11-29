@@ -2203,6 +2203,59 @@ I18N.ar.setupSubmit = "إنشاء العيادة والمتابعة";
 I18N.en.setupPasswordMismatch = "The passwords do not match.";
 I18N.ar.setupPasswordMismatch = "كلمتا المرور غير متطابقتين.";
 
+// Print Header / Footer & International FDI Tooth Nomenclature
+I18N.en.madeUsingAerodent = "Made using AeroDent";
+I18N.ar.madeUsingAerodent = "Made using AeroDent · صُنع باستخدام AeroDent";
+I18N.en.doctorSignature = "Doctor Signature & Stamp";
+I18N.ar.doctorSignature = "توقيع وختم الطبيب";
+I18N.en.dentistryLabel = "Dental Clinic";
+I18N.ar.dentistryLabel = "عيادة طب الأسنان";
+
+I18N.en.quadMaxRight = "Maxillary Right";
+I18N.ar.quadMaxRight = "العلوي الأيمن";
+I18N.en.quadMaxRightFem = "Maxillary Right";
+I18N.ar.quadMaxRightFem = "العلوية اليمنى";
+I18N.en.quadMaxLeft = "Maxillary Left";
+I18N.ar.quadMaxLeft = "العلوي الأيسر";
+I18N.en.quadMaxLeftFem = "Maxillary Left";
+I18N.ar.quadMaxLeftFem = "العلوية اليسرى";
+I18N.en.quadMandLeft = "Mandibular Left";
+I18N.ar.quadMandLeft = "السفلي الأيسر";
+I18N.en.quadMandLeftFem = "Mandibular Left";
+I18N.ar.quadMandLeftFem = "السفلية اليسرى";
+I18N.en.quadMandRight = "Mandibular Right";
+I18N.ar.quadMandRight = "السفلي الأيمن";
+I18N.en.quadMandRightFem = "Mandibular Right";
+I18N.ar.quadMandRightFem = "السفلية اليمنى";
+
+I18N.en.toothTypeCentralIncisor = "Central Incisor";
+I18N.ar.toothTypeCentralIncisor = "القاطعة المركزية";
+I18N.en.toothTypeLateralIncisor = "Lateral Incisor";
+I18N.ar.toothTypeLateralIncisor = "القاطعة الجانبية";
+I18N.en.toothTypeCanine = "Canine";
+I18N.ar.toothTypeCanine = "الناب";
+I18N.en.toothTypeFirstPremolar = "First Premolar";
+I18N.ar.toothTypeFirstPremolar = "الضاحك الأول";
+I18N.en.toothTypeSecondPremolar = "Second Premolar";
+I18N.ar.toothTypeSecondPremolar = "الضاحك الثاني";
+I18N.en.toothTypeFirstMolar = "First Molar";
+I18N.ar.toothTypeFirstMolar = "الرحى الأولى";
+I18N.en.toothTypeSecondMolar = "Second Molar";
+I18N.ar.toothTypeSecondMolar = "الرحى الثانية";
+I18N.en.toothTypeThirdMolar = "Third Molar (Wisdom Tooth)";
+I18N.ar.toothTypeThirdMolar = "الرحى الثالثة (ضرس العقل)";
+
+I18N.en.toothTypePrimaryCentralIncisor = "Primary Central Incisor";
+I18N.ar.toothTypePrimaryCentralIncisor = "القاطعة اللبنية المركزية";
+I18N.en.toothTypePrimaryLateralIncisor = "Primary Lateral Incisor";
+I18N.ar.toothTypePrimaryLateralIncisor = "القاطعة اللبنية الجانبية";
+I18N.en.toothTypePrimaryCanine = "Primary Canine";
+I18N.ar.toothTypePrimaryCanine = "الناب اللبني";
+I18N.en.toothTypePrimaryFirstMolar = "Primary First Molar";
+I18N.ar.toothTypePrimaryFirstMolar = "الرحى اللبنية الأولى";
+I18N.en.toothTypePrimarySecondMolar = "Primary Second Molar";
+I18N.ar.toothTypePrimarySecondMolar = "الرحى اللبنية الثانية";
+
 function t(key) {
   return I18N[currentLanguage]?.[key] || I18N.en?.[key] || key;
 }

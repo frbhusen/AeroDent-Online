@@ -99,13 +99,17 @@ function addTreatmentPlan() {
         ? `<div class="field full-span"><label>${t("patient")}</label><input value="${esc(patient.name)}" disabled></div>`
         : `<div class="field full-span"><label>${t("patient")}</label><select name="patientId" required><option value="">${t("selectPatient")}</option>${state.patients.map((p) => `<option value="${p.id}" ${p.id === patient.id ? "selected" : ""}>${esc(p.name)} · ${esc(p.phone || "")}</option>`).join("")}</select></div>`;
 
+    const toothOptions = typeof fdiToothSelectOptions === "function" ? fdiToothSelectOptions() : "";
     modal(
         t("addTreatmentPlan"),
         `<form id="treatmentPlanForm" class="form-grid">
             ${patientField}
             <div class="field">
                 <label>${t("tooth")}</label>
-                <input type="number" name="toothNumber" min="1" max="85" placeholder="1–85">
+                <select name="toothNumber">
+                    <option value="">— ${t("none")} —</option>
+                    ${toothOptions}
+                </select>
             </div>
             <div class="field">
                 <label>${t("diagnosis")}</label>
@@ -211,12 +215,16 @@ function editTreatmentPlan(id) {
     if (!plan || !patient || plan.patientId !== patient.id) return;
     if (window.AERODENT_ONLINE && !canModifyTreatmentPlans()) return;
 
+    const toothOptions = typeof fdiToothSelectOptions === "function" ? fdiToothSelectOptions(plan.toothNumber) : "";
     modal(
         t("edit"),
         `<form id="editTreatmentPlanForm" class="form-grid">
             <div class="field">
                 <label>${t("tooth")}</label>
-                <input type="number" name="toothNumber" min="1" max="85" value="${esc(plan.toothNumber || "")}">
+                <select name="toothNumber">
+                    <option value="">— ${t("none")} —</option>
+                    ${toothOptions}
+                </select>
             </div>
             <div class="field">
                 <label>${t("diagnosis")}</label>
@@ -373,7 +381,7 @@ function renderTreatmentPlanList(patientId) {
             ${plans.map((item) => `
                 <div class="treatment-plan-item">
                     <div class="treatment-plan-main">
-                        <div class="treatment-plan-tooth">${item.toothNumber ? `#${esc(item.toothNumber)}` : "—"}</div>
+                        <div class="treatment-plan-tooth" ${item.toothNumber && typeof toothAnatomyName === "function" ? `title="${esc(toothAnatomyName("permanent", item.toothNumber))}"` : ""}>${item.toothNumber ? `#${esc(formatToothDisplay(item.toothNumber))}` : "—"}</div>
                         <div>
                             <strong>${esc(item.procedure)}</strong>
                             <small>${t("diagnosis")}: ${esc(item.diagnosis || "—")}</small>

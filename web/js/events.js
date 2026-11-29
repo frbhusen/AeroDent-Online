@@ -702,13 +702,8 @@ function bindPrescriptionEvents() {
                 duration: chip.dataset.duration || "",
                 instructions: chip.dataset.instructions || "",
             };
-            const modalForm = $("#rxForm");
-            if (modalForm && $("#prescriptionMedications")) {
-                const container = $("#prescriptionMedications");
-                const index = container.querySelectorAll(".prescription-edit-medication").length;
-                container.insertAdjacentHTML("beforeend", prescriptionMedicationFields(med, index));
-                bindPrescriptionMedicationControls();
-                toast(`${med.name} ${t("added")}`);
+            if (typeof applyQuickMedicationPreset === "function") {
+                applyQuickMedicationPreset(med);
             } else {
                 addPrescription(med);
             }

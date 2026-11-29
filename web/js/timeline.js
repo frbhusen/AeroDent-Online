@@ -57,8 +57,13 @@ function localizeTimelineEvent(event) {
     const description = String(event.description ?? "");
     if (event.type === "appointment") {
         localized.description = `${event.time || ""} · ${t(event.status || "booked")}`;
+    } else if (event.type === "treatment" && typeof formatToothDisplay === "function") {
+        localized.description = description.replace(/^#(\d+)\s·\s/, (_, num) => `#${formatToothDisplay(Number(num))} · `);
     } else if (event.type === "treatment-plan") {
-        localized.description = description.replace("Diagnosis:", `${t("diagnosis")}:`);
+        const withTooth = typeof formatToothDisplay === "function"
+            ? description.replace(/^#(\d+)\s·\s/, (_, num) => `#${formatToothDisplay(Number(num))} · `)
+            : description;
+        localized.description = withTooth.replace("Diagnosis:", `${t("diagnosis")}:`);
     } else if (event.type === "prescription" && description === "Medication") {
         localized.description = t("medication");
     } else if (event.type === "xray") {
@@ -147,7 +152,7 @@ function renderPatientTimeline(patientId) {
                 date: item.date || "",
                 time: "",
                 title: item.description || t("treatment"),
-                description: `${item.toothNumber ? `#${item.toothNumber} · ` : ""}${money(item.fee)}`,
+                description: `${item.toothNumber ? `#${formatToothDisplay(item.toothNumber)} · ` : ""}${money(item.fee)}`,
                 icon: "🦷",
                 status: item.status || "planned",
             });
@@ -162,7 +167,7 @@ function renderPatientTimeline(patientId) {
                 date: item.updatedAt || item.createdAt || "",
                 time: "",
                 title: item.procedure || t("treatmentPlan"),
-                description: `${item.toothNumber ? `#${item.toothNumber} · ` : ""}${t(
+                description: `${item.toothNumber ? `#${formatToothDisplay(item.toothNumber)} · ` : ""}${t(
                     "diagnosis",
                 )}: ${item.diagnosis || "—"}`,
                 icon: "📋",
