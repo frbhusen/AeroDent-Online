@@ -36,6 +36,16 @@ window.AERODENT_LANDING_CONFIG = {
   // Subject line for the delivered email.
   emailSubject: "طلب تجربة AeroDent لمدة 14 يومًا — AeroDent 14-day trial request",
 
+  // Optional Meta (Facebook/Instagram) Pixel ID (digits only, e.g. "123456789012345").
+  // When set, landing.js loads Meta Pixel without inline scripts and fires PageView on load,
+  // Lead + StartTrial on instant trial signup, and Contact on WhatsApp button clicks.
+  metaPixelId: "",
+
+  // Optional WhatsApp contact number in international format (e.g. "+9647700000000" or "962790000000").
+  // When set, enables the floating WhatsApp Quick-Chat button and footer WhatsApp link.
+  whatsappNumber: "+963950052045",
+  whatsappDefaultMessage: "السلام عليكم، أرغب بالاستفسار عن تجربة نظام AeroDent لإدارة عيادتي.",
+
   // English is architecturally supported but not yet fully translated.
   // Set to true once the English dictionary in i18n.js is completed.
   englishEnabled: false,

@@ -14,13 +14,143 @@
   var I18N = window.AeroDentI18n;
 
   document.addEventListener("DOMContentLoaded", function () {
+    captureAttribution();
+    initMetaPixel();
     setYear();
     initNav();
     initFaq();
     initLang();
+    initWhatsAppWidget();
     initTrialForm();
     initAuthCta();
   });
+
+  /* --------------------------------------------------
+   * Campaign Attribution (UTM & Click IDs) + CSP-safe Meta Pixel
+   * Persists ad source across navigation within the session so trial sign-ups
+   * report which campaign/ad/placement generated the clinic.
+   */
+  var UTM_STORAGE_KEY = "aerodent_utm_attribution";
+  var UTM_KEYS = [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+    "utm_placement",
+    "fbclid",
+    "ttclid",
+    "gclid",
+  ];
+
+  function captureAttribution() {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var found = {};
+      var hasAny = false;
+      UTM_KEYS.forEach(function (k) {
+        var v = params.get(k);
+        if (v) {
+          found[k] = v.slice(0, 120);
+          hasAny = true;
+        }
+      });
+      if (hasAny) {
+        if (document.referrer) found.referrer = document.referrer.slice(0, 200);
+        sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(found));
+      } else if (!sessionStorage.getItem(UTM_STORAGE_KEY) && document.referrer) {
+        sessionStorage.setItem(
+          UTM_STORAGE_KEY,
+          JSON.stringify({ referrer: document.referrer.slice(0, 200) })
+        );
+      }
+    } catch (e) {
+      /* sessionStorage blocked — ignore */
+    }
+  }
+
+  function getAttributionSummary() {
+    try {
+      var raw = sessionStorage.getItem(UTM_STORAGE_KEY);
+      if (!raw) return "مباشر (Direct)";
+      var data = JSON.parse(raw);
+      var parts = [];
+      UTM_KEYS.forEach(function (k) {
+        if (data[k]) parts.push(k + "=" + data[k]);
+      });
+      if (data.referrer) parts.push("ref=" + data.referrer);
+      return parts.length ? parts.join(" | ") : "مباشر (Direct)";
+    } catch (e) {
+      return "مباشر (Direct)";
+    }
+  }
+
+  function initMetaPixel() {
+    var pixelId = (CFG.metaPixelId || "").trim();
+    if (!/^\d{8,20}$/.test(pixelId)) return;
+    if (window.fbq) return;
+
+    var n = (window.fbq = function () {
+      if (n.callMethod) {
+        n.callMethod.apply(n, arguments);
+      } else {
+        n.queue.push(arguments);
+      }
+    });
+    if (!window._fbq) window._fbq = n;
+    n.push = n;
+    n.loaded = true;
+    n.version = "2.0";
+    n.queue = [];
+
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://connect.facebook.net/en_US/fbevents.js";
+    document.head.appendChild(s);
+
+    window.fbq("init", pixelId);
+    window.fbq("track", "PageView");
+  }
+
+  function trackPixelEvent(eventName, params) {
+    if (typeof window.fbq === "function") {
+      try {
+        window.fbq("track", eventName, params || {});
+      } catch (e) {
+        /* adblocker / network error — never block UI */
+      }
+    }
+  }
+
+  function initWhatsAppWidget() {
+    var rawPhone = (CFG.whatsappNumber || "").replace(/[^\d]/g, "");
+    if (rawPhone.length < 7) return;
+
+    var text = encodeURIComponent(
+      CFG.whatsappDefaultMessage ||
+        "السلام عليكم، أرغب بالاستفسار عن تجربة نظام AeroDent لإدارة عيادتي."
+    );
+    var url = "https://wa.me/" + rawPhone + "?text=" + text;
+
+    var floatBtn = document.getElementById("whatsappFloat");
+    if (floatBtn) {
+      floatBtn.href = url;
+      floatBtn.classList.remove("hidden");
+      floatBtn.addEventListener("click", function () {
+        trackPixelEvent("Contact", { content_name: "WhatsApp Floating CTA" });
+      });
+    }
+
+    var footerItem = document.getElementById("footerWhatsappItem");
+    var footerLink = document.getElementById("footerWhatsappLink");
+    if (footerItem && footerLink) {
+      footerLink.href = url;
+      footerItem.classList.remove("hidden");
+      footerLink.addEventListener("click", function () {
+        trackPixelEvent("Contact", { content_name: "WhatsApp Footer Link" });
+      });
+    }
+  }
 
   /* --------------------------------------------------
    * Auth-aware CTA: "تسجيل الدخول" (Login) by default; becomes
@@ -274,6 +404,7 @@
       fd.append("موقع العيادة", val(form, "location"));
       fd.append("رسالة", val(form, "message") || "—");
       fd.append("حساب التجربة", accountEmail);
+      fd.append("المصدر الإعلاني", getAttributionSummary());
       fd.append("botcheck", "");
       fetch(CFG.web3formsEndpoint || "https://api.web3forms.com/submit", {
         method: "POST",
@@ -340,13 +471,35 @@
       }
     }
 
+    var copyBtn = document.getElementById("copyCredsBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var em = (document.getElementById("credEmail") || {}).textContent || "";
+        var pw = (document.getElementById("credPassword") || {}).textContent || "";
+        if (!em) return;
+        var textToCopy = "AeroDent Login\nEmail: " + em + "\nPassword: " + pw;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(function () {
+            showToast("تم نسخ بيانات الدخول بنجاح ✓");
+          }).catch(function () {
+            showToast("يرجى نسخ البيانات يدويًا من المربع أعلاه");
+          });
+        } else {
+          showToast("يرجى نسخ البيانات يدويًا من المربع أعلاه");
+        }
+      });
+    }
+
     function showSuccess(creds) {
       var credsBox = document.getElementById("trialCreds");
       if (credsBox) credsBox.classList.toggle("hidden", !creds);
       if (creds) {
         document.getElementById("credEmail").textContent = creds.email;
         document.getElementById("credPassword").textContent = creds.password;
+        trackPixelEvent("Lead", { content_name: "AeroDent 14-Day Trial" });
+        trackPixelEvent("StartTrial", { value: 0, currency: "USD", predicted_ltv: 120 });
       }
+      if (copyBtn) copyBtn.classList.toggle("hidden", !creds);
       form.classList.add("hidden");
       successBox.classList.remove("hidden");
       successBox.focus();

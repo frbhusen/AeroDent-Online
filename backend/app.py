@@ -44,14 +44,16 @@ class DatabaseIdConverter(IntegerConverter):
 WEB_DIR = os.path.abspath(os.environ.get("AERODENT_WEB_DIR") or os.path.join(os.path.dirname(__file__), "..", "web"))
 
 # The public landing page submits its "request a trial" form directly to Web3Forms (a static
-# form-delivery service), so its document needs connect-src to reach that one external host.
+# form-delivery service) and optionally loads Meta Pixel when configured in config.js.
 # This relaxation is scoped to the landing pages only — the application shell keeps the strict
-# same-origin CSP set in the global security-headers handler below.
+# same-origin CSP set in the global security-headers handler below, and inline scripts remain blocked.
 WEB3FORMS_ENDPOINT = "https://api.web3forms.com"
+META_SCRIPT_HOST = "https://connect.facebook.net"
+META_BEACON_HOST = "https://www.facebook.com"
 LANDING_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' data: blob:; font-src 'self' data:; "
-    f"connect-src 'self' {WEB3FORMS_ENDPOINT}; "
+    f"default-src 'self'; script-src 'self' {META_SCRIPT_HOST}; style-src 'self' 'unsafe-inline'; "
+    f"img-src 'self' data: blob: {META_BEACON_HOST}; font-src 'self' data:; "
+    f"connect-src 'self' {WEB3FORMS_ENDPOINT} {META_SCRIPT_HOST} {META_BEACON_HOST}; "
     "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; "
     f"form-action 'self' {WEB3FORMS_ENDPOINT}; frame-ancestors 'none'"
 )
