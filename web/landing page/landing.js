@@ -324,6 +324,18 @@
       });
     });
 
+    // Focus the first form input when any #trial CTA link is clicked.
+    document.querySelectorAll('a[href="#trial"]').forEach(function (link) {
+      link.addEventListener("click", function () {
+        setTimeout(function () {
+          var firstInput = document.getElementById("fName");
+          if (firstInput && !form.classList.contains("hidden")) {
+            firstInput.focus({ preventScroll: true });
+          }
+        }, 350);
+      });
+    });
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (submitting) return; // prevent duplicate submissions

@@ -12,11 +12,17 @@ Ready-to-upload static ad creatives for **Meta Ads (Facebook & Instagram)**, **S
 - `carousel-02-clinical-power-1080x1080.png` — Carousel Slide 2/4: Smart clinical workflow.
 - `carousel-03-team-inventory-1080x1080.png` — Carousel Slide 3/4: Staff permissions & inventory batch tracking.
 - `carousel-04-cta-trial-1080x1080.png` — Carousel Slide 4/4: 60-second instant trial CTA & launch offer.
+- `ad-ui-01-real-odontogram-1080x1080.png` — Real-UI Feed ad: Live Arabic Odontogram with auto-invoice checkbox.
+- `ad-ui-02-real-dashboard-1080x1080.png` — Real-UI Feed ad: Live Arabic Clinic Dashboard & today's appointments.
+- `ad-ui-03-real-appointments-1080x1080.png` — Real-UI Feed ad: Live Arabic Appointments Calendar + WhatsApp reminders.
+- `ad-ui-04-real-inventory-1080x1080.png` — Real-UI Feed ad: Live Arabic Dental Inventory & expiry alerts.
+- `ad-ui-05-story-real-tour-1080x1920.png` — Real-UI 9:16 Story / Reels ad: Stacked live Odontogram + Dashboard tour.
 
 ## Regenerating Creatives After Editing Copy or Prices
 
-Edit `creatives/generate_ads.py` and run:
+Edit `creatives/generate_ads.py` or `creatives/generate_ui_ads.py` and run:
 
 ```bash
 python3 marketing/creatives/generate_ads.py
+python3 marketing/creatives/generate_ui_ads.py
 ```
