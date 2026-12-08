@@ -262,7 +262,7 @@ h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.4em; letter-spacing: -0.01em; 
   color: #fff;
   background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 40%, var(--primary) 100%);
   overflow: hidden;
-  padding-block: clamp(48px, 8vw, 96px);
+  padding-block: clamp(32px, 4.5vw, 56px);
 }
 .hero::before,
 .hero::after {
@@ -280,8 +280,8 @@ h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.4em; letter-spacing: -0.01em; 
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: clamp(28px, 4.5vw, 52px);
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(28px, 4.5vw, 56px);
   align-items: center;
 }
 .hero-text .eyebrow { background: rgba(255, 255, 255, 0.14); color: #e0f2fe; }
@@ -535,54 +535,66 @@ h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.4em; letter-spacing: -0.01em; 
 .trial-card {
   background: var(--surface);
   color: var(--ink);
-  border-radius: var(--radius-lg);
-  padding: clamp(20px, 2.6vw, 30px);
-  box-shadow: var(--shadow-lg);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 60px rgba(7, 22, 38, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   scroll-margin-top: 88px;
 }
+.hero-trial-card {
+  width: 100%;
+  max-width: 500px;
+  justify-self: end;
+}
 .trial-card-head {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-block-end: 1px solid var(--line);
 }
 .trial-card-head .eyebrow {
   background: #e0f2fe;
   color: var(--primary-strong);
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+  padding: 4px 12px;
   margin-bottom: 8px;
 }
 .trial-card-head h2 {
-  font-size: clamp(19px, 2.2vw, 24px);
+  font-size: clamp(18px, 1.9vw, 22px);
   font-weight: 800;
   color: var(--ink);
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 .trial-card-sub {
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
   margin: 0;
 }
 .form-row-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
-.field { display: grid; gap: 5px; margin-bottom: 12px; }
-.field label { font-size: 13.5px; font-weight: 700; }
+.field { display: grid; gap: 4px; margin-bottom: 10px; }
+.field label { font-size: 13px; font-weight: 700; color: #1e293b; }
 .field .req { color: var(--danger); margin-inline-start: 2px; }
 .field input,
 .field textarea {
   font-family: inherit;
-  font-size: 14.5px;
-  padding: 10px 13px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #fff;
+  font-size: 14px;
+  padding: 9px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  background: #f8fafc;
   color: var(--ink);
   width: 100%;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 .field input:focus,
 .field textarea:focus {
   outline: none;
+  background: #fff;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
 }
@@ -591,8 +603,11 @@ h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.4em; letter-spacing: -0.01em; 
   border-color: var(--danger);
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
-.field-error { color: var(--danger); font-size: 13px; min-height: 1em; margin: 0; }
-.field-hint { color: var(--muted); font-size: 12px; margin: 0; }
+.field-error { color: var(--danger); font-size: 12px; line-height: 1.3; min-height: 0; margin: 0; }
+.field-error:empty { display: none; }
+.field-hint { color: var(--muted); font-size: 11.5px; line-height: 1.45; margin: 0; }
+.hero-form-hint { margin: -2px 0 12px; }
+.hero-privacy-hint { text-align: center; margin-top: 8px; }
 
 /* honeypot: visually + from AT hidden, still in DOM for bots.
    Uses the clip technique (not left:-9999px, which creates horizontal
@@ -709,6 +724,7 @@ h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.4em; letter-spacing: -0.01em; 
   .hero-grid,
   .preview-block,
   .trial-wrap { grid-template-columns: 1fr; }
+  .hero-trial-card { justify-self: center; max-width: 560px; }
   .preview-block:nth-child(even) .preview-visual { order: 0; }
   .hero .mock { transform: none; }
   .feature-grid,

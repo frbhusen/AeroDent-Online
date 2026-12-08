@@ -115,7 +115,7 @@
           <div class="trial-card-head">
             <span class="eyebrow" data-i18n="trial.eyebrow">تجربة مجانية 14 يومًا — تفعيل فوري</span>
             <h2 data-i18n="trial.title">أنشئ حساب عيادتك التجريبي خلال 60 ثانية</h2>
-            <p class="trial-card-sub" data-i18n="trial.subtitle">أكمل البيانات التالية ليظهر لك بريد الدخول وكلمة المرور فورًا على الشاشة وتبدأ تجربتك المجانية بدون بطاقة ائتمان.</p>
+            <p class="trial-card-sub" data-i18n="trial.subtitle">أكمل البيانات ليظهر لك بريد الدخول وكلمة المرور فورًا على الشاشة بدون بطاقة ائتمان.</p>
           </div>
 
           <form id="trialForm" novalidate>
@@ -137,35 +137,38 @@
               </div>
             </div>
 
-            <div class="field">
-              <label for="fUsername" data-i18n="form.username">اسم المستخدم (بالإنجليزية، بدون مسافات)<span class="req" aria-hidden="true">*</span></label>
-              <input id="fUsername" name="username" type="text" dir="ltr" autocapitalize="none" autocorrect="off"
-                spellcheck="false" autocomplete="username" maxlength="30" required aria-required="true"
-                aria-describedby="errUsername hintUsername" />
-              <p class="field-hint" id="hintUsername" data-i18n="form.usernameHint">سنستخدمه لإنشاء بريد الدخول وكلمة المرور الخاصة بتجربتك.</p>
-              <p class="field-error" id="errUsername" data-error-for="username" role="alert"></p>
-            </div>
-
             <div class="form-row-2">
+              <div class="field">
+                <label for="fUsername" data-i18n="form.username">اسم المستخدم (بالإنجليزية)<span class="req" aria-hidden="true">*</span></label>
+                <input id="fUsername" name="username" type="text" dir="ltr" autocapitalize="none" autocorrect="off"
+                  spellcheck="false" autocomplete="off" maxlength="30" placeholder="my_clinic" required aria-required="true"
+                  aria-describedby="errUsername hintUsername" />
+                <p class="field-error" id="errUsername" data-error-for="username" role="alert"></p>
+              </div>
+
               <div class="field">
                 <label for="fPhone" data-i18n="form.phone">رقم الهاتف<span class="req" aria-hidden="true">*</span></label>
                 <input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" dir="ltr"
-                  required aria-required="true" aria-describedby="errPhone" />
+                  placeholder="+963..." required aria-required="true" aria-describedby="errPhone" />
                 <p class="field-error" id="errPhone" data-error-for="phone" role="alert"></p>
               </div>
+            </div>
 
+            <div class="form-row-2">
               <div class="field">
                 <label for="fLocation" data-i18n="form.location">موقع العيادة<span class="req" aria-hidden="true">*</span></label>
                 <input id="fLocation" name="location" type="text" autocomplete="address-level2" maxlength="160" required
                   aria-required="true" aria-describedby="errLocation" />
                 <p class="field-error" id="errLocation" data-error-for="location" role="alert"></p>
               </div>
+
+              <div class="field">
+                <label for="fMessage" data-i18n="form.message">رسالة (اختياري)</label>
+                <input id="fMessage" name="message" type="text" maxlength="1000" />
+              </div>
             </div>
 
-            <div class="field">
-              <label for="fMessage" data-i18n="form.message">رسالة (اختياري)</label>
-              <textarea id="fMessage" name="message" rows="2" maxlength="1000"></textarea>
-            </div>
+            <p class="field-hint hero-form-hint" id="hintUsername" data-i18n="form.usernameHint">يُستخدم اسم المستخدم لإنشاء بريد الدخول وكلمة المرور الخاصة بتجربتك فورًا.</p>
 
             <!-- Honeypot: hidden from users & AT; bots tend to fill it -->
             <div class="hp" aria-hidden="true">
@@ -173,10 +176,10 @@
               <input id="fWebsite" name="botcheck" type="text" tabindex="-1" autocomplete="off" />
             </div>
 
-            <button id="trialSubmit" class="btn btn-primary btn-block btn-lg" type="submit">
+            <button id="trialSubmit" class="btn btn-primary btn-block" type="submit">
               <span class="btn-label" data-i18n="form.submit">أنشئ حساب التجربة المجانية الآن (14 يومًا)</span>
             </button>
-            <p class="field-hint" style="text-align:center;margin-top:10px" data-i18n="form.privacy">
+            <p class="field-hint hero-privacy-hint" data-i18n="form.privacy">
               يصدر حسابك فورًا، وبإرسالك الطلب فأنت توافق على تواصلنا معك لدعمك خلال التجربة.
             </p>
           </form>

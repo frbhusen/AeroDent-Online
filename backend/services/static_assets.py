@@ -103,9 +103,17 @@ class StaticAssets:
         """The public landing page, served as the site root with asset paths made absolute."""
         if "__landing_home__" not in self._pages:
             html = self.read_bytes(f"{_LANDING_DIR}/index.html").decode("utf-8")
-            html = _LANDING_REF.sub(
-                lambda m: f'{m.group("attr")}="/{_LANDING_DIR}/{m.group("path")}"', html
-            )
+
+            def _rewrite_landing_ref(match):
+                path = match.group("path")
+                suffix = (
+                    f"?v={self.version}"
+                    if re.search(r"\.(?:js|css|png|ico|svg|json|webmanifest)$", path)
+                    else ""
+                )
+                return f'{match.group("attr")}="/{_LANDING_DIR}/{path}{suffix}"'
+
+            html = _LANDING_REF.sub(_rewrite_landing_ref, html)
             self._pages["__landing_home__"] = html.encode("utf-8")
         return self._pages["__landing_home__"]
 
