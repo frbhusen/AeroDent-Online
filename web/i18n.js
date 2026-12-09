@@ -14,7 +14,7 @@ const I18N = {
     treatments: "Treatment & billing",
     appointments: "Agenda",
     prescriptions: "Prescriptions",
-    xrays: "Radiography",
+    xrays: "Images",
     settings: "Settings",
     search: "Search patients by name or phone",
     newPatient: "New patient",
@@ -105,8 +105,8 @@ const I18N = {
     lockTitle: "AeroDent",
     lockMessage: "Enter your PIN to continue",
     unlockBtn: "Unlock",
-    xrayType: "X-ray type",
-    xrayName: "X-ray name",
+    xrayType: "Image type",
+    xrayName: "Image name",
     toothNumber: "Tooth number",
     clinicalNotes: "Clinical notes",
     periapical: "Periapical",
@@ -115,9 +115,9 @@ const I18N = {
     cephalometric: "Cephalometric",
     cbct: "CBCT",
     other: "Other",
-    deleteXray: "Delete X-ray",
-    xrayUploaded: "X-ray uploaded successfully",
-    xrayNotFound: "X-ray not found",
+    deleteXray: "Delete image",
+    xrayUploaded: "Image uploaded successfully",
+    xrayNotFound: "Image not found",
     view: "View",
     selectPatientFirst: "Please select a patient first",
     planned: "Planned",
@@ -143,7 +143,7 @@ const I18N = {
     treatment: "Treatment",
     reset: "Reset",
     download: "Download",
-    unableProcessXray: "Unable to process the X-ray image.",
+    unableProcessXray: "Unable to process the image.",
     pinIncorrect: "Incorrect PIN.",
     pinInvalid: "PIN must contain 4–6 digits.",
     pinMismatch: "PINs do not match.",
@@ -180,7 +180,7 @@ const I18N = {
     treatments: "العلاج والفواتير",
     appointments: "المواعيد",
     prescriptions: "الوصفات",
-    xrays: "الأشعة",
+    xrays: "الصور",
     settings: "الإعدادات",
     search: "ابحث بالاسم أو الهاتف",
     newPatient: "مريض جديد",
@@ -268,8 +268,8 @@ const I18N = {
     confirmWipe: "سيتم حذف كل السجلات المحلية نهائياً. اكتب WIPE للتأكيد.",
     restored: "تم استرجاع النسخة",
     exported: "تم تصدير النسخة",
-    xrayType: "نوع الأشعة",
-    xrayName: "اسم الأشعة",
+    xrayType: "نوع الصورة",
+    xrayName: "اسم الصورة",
     toothNumber: "رقم السن",
     clinicalNotes: "ملاحظات سريرية",
     periapical: "حول ذروية",
@@ -278,9 +278,9 @@ const I18N = {
     cephalometric: "سيفالومترية",
     cbct: "CBCT",
     other: "أخرى",
-    deleteXray: "حذف الأشعة",
-    xrayUploaded: "تم رفع الأشعة بنجاح",
-    xrayNotFound: "لم يتم العثور على صورة الأشعة",
+    deleteXray: "حذف الصورة",
+    xrayUploaded: "تم رفع الصورة بنجاح",
+    xrayNotFound: "لم يتم العثور على الصورة",
     view: "عرض",
     selectPatientFirst: "يرجى اختيار مريض أولاً",
     planned: "مخطط",
@@ -307,7 +307,7 @@ const I18N = {
     treatment: "علاج",
     reset: "إعادة ضبط",
     download: "تنزيل",
-    unableProcessXray: "تعذر معالجة صورة الأشعة.",
+    unableProcessXray: "تعذر معالجة الصورة.",
     pinIncorrect: "رمز PIN غير صحيح.",
     pinInvalid: "يجب أن يتكون رمز PIN من 4–6 أرقام.",
     pinMismatch: "رمزا PIN غير متطابقين.",
@@ -2255,6 +2255,29 @@ I18N.en.toothTypePrimaryFirstMolar = "Primary First Molar";
 I18N.ar.toothTypePrimaryFirstMolar = "الرحى اللبنية الأولى";
 I18N.en.toothTypePrimarySecondMolar = "Primary Second Molar";
 I18N.ar.toothTypePrimarySecondMolar = "الرحى اللبنية الثانية";
+
+I18N.en.beforeAfter = "Before & After";
+I18N.ar.beforeAfter = "قبل وبعد";
+I18N.en.beforeAfterSubtitle = "Compare treatment progress with before and after photos.";
+I18N.ar.beforeAfterSubtitle = "قارن نتائج العلاج عبر صور قبل وبعد.";
+I18N.en.before = "Before";
+I18N.ar.before = "قبل";
+I18N.en.after = "After";
+I18N.ar.after = "بعد";
+I18N.en.uploadBefore = "Upload before";
+I18N.ar.uploadBefore = "رفع صورة قبل";
+I18N.en.uploadAfter = "Upload after";
+I18N.ar.uploadAfter = "رفع صورة بعد";
+I18N.en.noBeforeImages = "No before photo uploaded yet.";
+I18N.ar.noBeforeImages = "لم يتم رفع صورة قبل بعد.";
+I18N.en.noAfterImages = "No after photo uploaded yet.";
+I18N.ar.noAfterImages = "لم يتم رفع صورة بعد حتى الآن.";
+I18N.en.beforeAfterNotesPlaceholder = "Optional note (e.g., Teeth whitening, Veneers...)";
+I18N.ar.beforeAfterNotesPlaceholder = "ملاحظة اختيارية (مثلاً: تبييض، فينير...)";
+I18N.en.clinicalXraysTitle = "X-Rays & Clinical Images";
+I18N.ar.clinicalXraysTitle = "الأشعة والصور السريرية";
+I18N.en.noImagesYet = "No images uploaded yet.";
+I18N.ar.noImagesYet = "لم يتم رفع صور بعد.";
 
 function t(key) {
   return I18N[currentLanguage]?.[key] || I18N.en?.[key] || key;

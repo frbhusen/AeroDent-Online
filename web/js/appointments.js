@@ -94,15 +94,20 @@ function renderAppointments() {
 
     const workStart = state.settings.work_start || state.settings.workStartHour || "09:00";
     const workEnd = state.settings.work_end || state.settings.workEndHour || "18:00";
-    const slotDuration = Number(state.settings.slot_duration || state.settings.slotDuration) || 15;
+    const slotDuration = Number(state.settings.slot_duration || state.settings.slotDuration) || 30;
 
     const start = timeToMinutes(workStart);
     const end = timeToMinutes(workEnd);
-    const slot = slotDuration;
+    // Always expose 15-minute (or finer) rows so users can drop onto :00, :15, :30, :45 effortlessly.
+    const slot = Math.min(slotDuration, 15);
 
     const times = [];
     for (let value = start; value < end; value += slot) {
-        times.push(minutesToTime(value));
+        times.push({
+            label: minutesToTime(value),
+            isHour: value % 60 === 0,
+            isQuarter: value % 30 !== 0,
+        });
     }
 
     const positionedEntries = layoutAgendaEntries(entries, start, end, slot, times.length);
@@ -169,10 +174,10 @@ function renderAppointments() {
 
             ${state.appointmentError ? `<div class="alert-banner" style="margin:12px;">${esc(state.appointmentError)}</div>` : ""}
 
-            <div class="agenda" style="grid-template-rows: repeat(${times.length}, var(--agenda-row-h, 44px));">
-                ${times.map((time, index) => `
-                    <div class="agenda-row agenda-slot-target" data-slot-time="${time}" style="grid-row: ${index + 1};">
-                        <div class="agenda-time">${time}</div>
+            <div class="agenda" style="grid-template-rows: repeat(${times.length}, var(--agenda-row-h, 34px));">
+                ${times.map((slotInfo, index) => `
+                    <div class="agenda-row agenda-slot-target ${slotInfo.isHour ? "is-hour" : ""} ${slotInfo.isQuarter ? "is-quarter" : ""}" data-slot-time="${slotInfo.label}" style="grid-row: ${index + 1};">
+                        <div class="agenda-time">${slotInfo.label}</div>
                         <div class="agenda-slot-content"></div>
                     </div>
                 `).join("")}

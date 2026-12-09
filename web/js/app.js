@@ -747,7 +747,7 @@ function editStaff(userId) {
         <select name="role">
           <option value="doctor" ${user.role === "doctor" ? "selected" : ""}>${t("doctorRole")}</option>
           <option value="secretary" ${user.role === "secretary" ? "selected" : ""}>${t("secretaryRole")}</option>
-          <option value="head_doctor" ${user.role === "head_doctor" ? "selected" : ""}>${t("headDoctor")}</option>
+          ${state.auth?.user?.role === "super_admin" ? `<option value="head_doctor" ${user.role === "head_doctor" ? "selected" : ""}>${t("headDoctor")}</option>` : ""}
         </select>
       </div>
       <div class="field full-span">

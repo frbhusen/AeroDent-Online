@@ -51,11 +51,13 @@ const state = {
     prescriptionReadOnly: false,
     printPrescriptionId: null,
 
-    // X-rays
+    // X-rays / Images
     xrayLoading: false,
     xrayError: "",
     xraySaving: false,
     xrayReadOnly: false,
+    beforeAfterBeforeId: null,
+    beforeAfterAfterId: null,
 
     // Invoices
     invoicePage: 1,
@@ -174,11 +176,11 @@ const NAV = [
     ["dashboard", "📊", "dashboard"],
     ["odontogram", "🦷", "odontogram"],
     ["patients", "👥", "patients"],
+    ["appointments", "📅", "appointments"],
     ["treatments", "🩺", "treatments"],
     ["treatmentPlan", "📋", "treatmentPlan"],
-    ["appointments", "📅", "appointments"],
     ["prescriptions", "💊", "prescriptions"],
-    ["xrays", "🩻", "xrays"],
+    ["xrays", "🖼️", "xrays"],
     ["inventory", "📦", "inventory"],
     // HR is hidden from the sidebar for now; the "hr" view and its code are untouched.
     // ["hr", "👔", "hrManagement"],

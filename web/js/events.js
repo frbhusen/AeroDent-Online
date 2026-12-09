@@ -203,6 +203,8 @@ function bindPatientEvents() {
                             xrayPatientSelect.value
                         )
                 ) || null;
+            state.beforeAfterBeforeId = null;
+            state.beforeAfterAfterId = null;
 
             if (window.AERODENT_ONLINE) {
                 await loadOnlineXrays();
@@ -655,9 +657,51 @@ function bindXrayEvents() {
     const xray = $("#xrayUpload");
     if (xray) {
         xray.onchange = async () => {
-            const file = xray.files[0];
+            const files = Array.from(xray.files || []);
             xray.value = "";
-            await handleXrayUploadFile(file);
+            await handleXrayUploadFiles(files);
+        };
+    }
+
+    $$("[data-ba-upload]").forEach((input) => {
+        input.onchange = async () => {
+            const files = Array.from(input.files || []);
+            const kind = input.dataset.baUpload;
+            input.value = "";
+            const notes = $("#beforeAfterNotes")?.value.trim() || "";
+            await handleXrayUploadFiles(files, {
+                type: kind === "after" ? "after" : "before",
+                toothNumber: null,
+                notes,
+            });
+        };
+    });
+
+    $$("[data-select-ba-id]").forEach((thumb) => {
+        thumb.onclick = () => {
+            const id = Number(thumb.dataset.selectBaId) || null;
+            if (thumb.dataset.selectBaKind === "after") {
+                state.beforeAfterAfterId = id;
+            } else {
+                state.beforeAfterBeforeId = id;
+            }
+            render();
+        };
+    });
+
+    const compareBefore = $("#compareBeforeSelect");
+    if (compareBefore) {
+        compareBefore.onchange = () => {
+            state.beforeAfterBeforeId = Number(compareBefore.value) || null;
+            render();
+        };
+    }
+
+    const compareAfter = $("#compareAfterSelect");
+    if (compareAfter) {
+        compareAfter.onchange = () => {
+            state.beforeAfterAfterId = Number(compareAfter.value) || null;
+            render();
         };
     }
 }

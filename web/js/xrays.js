@@ -84,14 +84,137 @@ async function loadOnlineXrays() {
     }
 }
 
+function renderBeforeAfterPane(kind, items, selectedId, editable, acceptAttr) {
+    const isBefore = kind === "before";
+    const badgeClass = isBefore ? "before-after-badge is-before" : "before-after-badge is-after";
+    const badgeLabel = isBefore ? t("before") : t("after");
+    const selectId = isBefore ? "compareBeforeSelect" : "compareAfterSelect";
+    const uploadId = isBefore ? "beforePhotoUploadEmpty" : "afterPhotoUploadEmpty";
+    const uploadLabel = isBefore ? t("uploadBefore") : t("uploadAfter");
+    const emptyText = isBefore ? t("noBeforeImages") : t("noAfterImages");
+
+    const active = items.find((item) => item.id === selectedId) || items[0] || null;
+    const selectorHtml = items.length > 1
+        ? `<select id="${selectId}" class="before-after-select" aria-label="${badgeLabel}">
+            ${items.map((item, idx) => {
+                const label = [item.filename || `${badgeLabel} #${idx + 1}`, item.date].filter(Boolean).join(" · ");
+                return `<option value="${item.id}" ${active && item.id === active.id ? "selected" : ""}>${esc(label)}</option>`;
+            }).join("")}
+        </select>`
+        : "";
+
+    let bodyHtml = "";
+    if (active) {
+        const imgSrc = window.AERODENT_ONLINE ? active.imageUrl : active.base64Data;
+        const thumbsHtml = items.length > 1
+            ? `<div class="before-after-thumbs">
+                ${items.map((item) => {
+                    const thumbSrc = window.AERODENT_ONLINE ? item.imageUrl : item.base64Data;
+                    const isSelected = item.id === active.id;
+                    return `
+                        <div class="before-after-thumb ${isSelected ? "is-active" : ""}" data-select-ba-kind="${kind}" data-select-ba-id="${item.id}" title="${esc(item.filename || badgeLabel)}">
+                            <img src="${thumbSrc}" alt="${esc(item.filename || badgeLabel)}" loading="lazy">
+                            ${editable ? `
+                                <button type="button" class="before-after-thumb-del" data-delete-xray="${item.id}" title="${t("deleteXray")}" aria-label="${t("deleteXray")}">×</button>
+                            ` : ""}
+                        </div>
+                    `;
+                }).join("")}
+            </div>`
+            : "";
+
+        bodyHtml = `
+            <div class="before-after-stage xray-item-clickable" data-open-xray="${active.id}">
+                <img src="${imgSrc}" alt="${esc(active.filename || badgeLabel)}" loading="lazy">
+            </div>
+            <div class="xray-info before-after-meta">
+                <div>
+                    <b>${esc(active.filename || badgeLabel)}</b>
+                    <div class="xray-meta">
+                        <span>${formatXrayTimestamp(active)}</span>
+                    </div>
+                    ${active.notes ? `<p class="xray-notes">${esc(active.notes)}</p>` : ""}
+                </div>
+                ${editable ? `
+                    <button type="button" class="xray-delete-button" data-delete-xray="${active.id}" title="${t("deleteXray")}" aria-label="${t("deleteXray")}">×</button>
+                ` : ""}
+            </div>
+            ${thumbsHtml}
+        `;
+    } else {
+        bodyHtml = `
+            <div class="before-after-empty">
+                <p class="muted">${emptyText}</p>
+                ${editable ? `
+                    <label class="button button-ghost">
+                        ＋ ${uploadLabel}
+                        <input id="${uploadId}" data-ba-upload="${kind}" type="file" accept="${acceptAttr}" multiple hidden>
+                    </label>
+                ` : ""}
+            </div>
+        `;
+    }
+
+    return `
+        <div class="before-after-pane">
+            <div class="before-after-pane-head">
+                <span class="${badgeClass}">${badgeLabel}${items.length ? ` (${items.length})` : ""}</span>
+                ${selectorHtml}
+            </div>
+            ${bodyHtml}
+        </div>
+    `;
+}
+
 function renderXrays() {
     const patient = selectedXrayPatient();
     const images = window.AERODENT_ONLINE
         ? state.xrays
         : state.xrays.filter((item) => item.patientId === patient?.id);
 
+    const beforeImages = images.filter((item) => item.type === "before");
+    const afterImages = images.filter((item) => item.type === "after");
+    const clinicalImages = images.filter((item) => item.type !== "before" && item.type !== "after");
+
     const editable = patient && canModifyXrays();
     const readOnly = window.AERODENT_ONLINE && patient && !editable ? `<p class="muted">${t("readOnly")}</p>` : "";
+    const acceptAttr = window.AERODENT_ONLINE ? XRAY_ACCEPT_ONLINE : XRAY_ACCEPT_OFFLINE;
+
+    let beforeAfterHtml = "";
+    if (patient) {
+        const baToolbarHtml = editable ? `
+            <div class="before-after-toolbar">
+                <input id="beforeAfterNotes" type="text" class="before-after-note-input" placeholder="${t("beforeAfterNotesPlaceholder")}">
+                <div class="before-after-upload-actions">
+                    <label class="button button-ghost">
+                        ＋ ${t("uploadBefore")}
+                        <input id="beforePhotoUpload" data-ba-upload="before" type="file" accept="${acceptAttr}" multiple hidden>
+                    </label>
+                    <label class="button button-primary">
+                        ＋ ${t("uploadAfter")}
+                        <input id="afterPhotoUpload" data-ba-upload="after" type="file" accept="${acceptAttr}" multiple hidden>
+                    </label>
+                </div>
+            </div>
+        ` : readOnly;
+
+        beforeAfterHtml = `
+            <section class="card before-after-section">
+                <div class="card-heading">
+                    <div>
+                        <h3>${t("beforeAfter")}</h3>
+                        <p class="muted">${t("beforeAfterSubtitle")}</p>
+                    </div>
+                    <span class="badge">${beforeImages.length + afterImages.length}</span>
+                </div>
+                ${baToolbarHtml}
+                <div class="before-after-compare">
+                    ${renderBeforeAfterPane("before", beforeImages, state.beforeAfterBeforeId, editable, acceptAttr)}
+                    ${renderBeforeAfterPane("after", afterImages, state.beforeAfterAfterId, editable, acceptAttr)}
+                </div>
+            </section>
+        `;
+    }
 
     let uploadFormHtml = "";
     if (patient) {
@@ -119,7 +242,7 @@ function renderXrays() {
                     </div>
                     <label class="button button-primary">
                         ＋ ${t("upload")}
-                        <input id="xrayUpload" type="file" accept="${window.AERODENT_ONLINE ? XRAY_ACCEPT_ONLINE : XRAY_ACCEPT_OFFLINE}" hidden>
+                        <input id="xrayUpload" type="file" accept="${acceptAttr}" multiple hidden>
                     </label>
                 </div>
             `;
@@ -135,8 +258,8 @@ function renderXrays() {
         gridHtml = `<p class="muted">${t("loading")}</p>`;
     } else if (state.xrayError) {
         gridHtml = `<p class="login-error">${esc(state.xrayError)}</p>`;
-    } else if (images.length) {
-        gridHtml = images.map((item) => {
+    } else if (clinicalImages.length) {
+        gridHtml = clinicalImages.map((item) => {
             const imgSrc = window.AERODENT_ONLINE ? item.imageUrl : item.base64Data;
             return `
                 <div class="xray-item xray-item-clickable" data-open-xray="${item.id}">
@@ -159,25 +282,39 @@ function renderXrays() {
             `;
         }).join("");
     } else {
-        gridHtml = `<p class="muted">${t("noVisits")}</p>`;
+        gridHtml = `<p class="muted">${t("noImagesYet")}</p>`;
     }
 
     return `
-        <section class="card">
-            <div class="card-heading">
-                <div>
-                    <h2>${t("xrays")}</h2>
-                    <p class="muted">${images.length} ${window.AERODENT_ONLINE ? t("savedOnline") : t("saved")}</p>
+        <div class="images-stack">
+            <section class="card">
+                <div class="card-heading">
+                    <div>
+                        <h2>${t("xrays")}</h2>
+                        <p class="muted">${images.length} ${window.AERODENT_ONLINE ? t("savedOnline") : t("saved")}</p>
+                    </div>
                 </div>
-            </div>
+                ${patientSelector("xrayPatientSelect", patient)}
+                ${!patient ? `<p class="muted">${t("selectPatient")}</p>` : ""}
+            </section>
 
-            ${patientSelector("xrayPatientSelect", patient)}
-            ${uploadFormHtml}
+            ${beforeAfterHtml}
 
-            <div class="xray-grid">
-                ${gridHtml}
-            </div>
-        </section>
+            ${patient ? `
+                <section class="card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>${t("clinicalXraysTitle")}</h3>
+                        </div>
+                        <span class="badge">${clinicalImages.length}</span>
+                    </div>
+                    ${uploadFormHtml}
+                    <div class="xray-grid">
+                        ${gridHtml}
+                    </div>
+                </section>
+            ` : ""}
+        </div>
     `;
 }
 
@@ -224,6 +361,8 @@ async function editXray(xrayId) {
             <div class="field">
                 <label>${t("xrayType")}</label>
                 <select name="type">
+                    <option value="before" ${xray.type === "before" ? "selected" : ""}>${t("before")}</option>
+                    <option value="after" ${xray.type === "after" ? "selected" : ""}>${t("after")}</option>
                     <option value="periapical" ${xray.type === "periapical" ? "selected" : ""}>${t("periapical")}</option>
                     <option value="bitewing" ${xray.type === "bitewing" ? "selected" : ""}>${t("bitewing")}</option>
                     <option value="panoramic" ${xray.type === "panoramic" ? "selected" : ""}>${t("panoramic")}</option>
@@ -471,7 +610,112 @@ async function openXrayViewer(xrayId) {
     updateViewer();
 }
 
-async function handleXrayUploadFile(file) {
+async function handleXrayUploadFiles(fileList, overrideOptions = null) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    if (files.length === 1) {
+        await handleXrayUploadFile(files[0], overrideOptions);
+        return;
+    }
+
+    const patient = selectedXrayPatient();
+    if (!patient) {
+        toast(t("selectPatientFirst"));
+        return;
+    }
+    if (!canModifyXrays()) return;
+
+    const xrayType = overrideOptions?.type || $("#xrayType")?.value || "other";
+    const toothNumber = overrideOptions && "toothNumber" in overrideOptions
+        ? overrideOptions.toothNumber
+        : (Number($("#xrayToothNumber")?.value) || null);
+    const notes = overrideOptions && "notes" in overrideOptions
+        ? (overrideOptions.notes || "")
+        : ($("#xrayNotes")?.value.trim() || "");
+
+    const validFiles = [];
+    for (const file of files) {
+        const extension = (file.name.split(".").pop() || "").toLowerCase();
+        const looksLikeImage = file.type.startsWith("image/") || ["tif", "tiff", "bmp"].includes(extension);
+        if (!looksLikeImage) {
+            toast(t("unableProcessXray"));
+            continue;
+        }
+        const isTiff = file.type === "image/tiff" || ["tif", "tiff"].includes(extension);
+        if (!window.AERODENT_ONLINE && isTiff) {
+            toast(t("xrayTiffOnlineOnly"));
+            continue;
+        }
+        if (file.size > XRAY_MAX_BYTES) {
+            toast(t("xrayTooLarge").replace("{mb}", String(Math.round(XRAY_MAX_BYTES / 1024 / 1024))));
+            continue;
+        }
+        validFiles.push(file);
+    }
+    if (!validFiles.length) return;
+
+    let uploadedCount = 0;
+    if (window.AERODENT_ONLINE) {
+        if (state.xraySaving) return;
+        state.xraySaving = true;
+        try {
+            for (const file of validFiles) {
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("type", xrayType);
+                if (toothNumber) formData.append("tooth_tag", String(toothNumber));
+                if (notes) formData.append("notes", notes);
+                formData.append("date", today());
+                formData.append("time", new Date().toTimeString().slice(0, 5));
+
+                const created = await window.AERODENT_API.post(`/api/patients/${patient.id}/x-rays`, formData);
+                const createdId = created?.data?.id || null;
+                if (xrayType === "before" && createdId) state.beforeAfterBeforeId = createdId;
+                if (xrayType === "after" && createdId) state.beforeAfterAfterId = createdId;
+                uploadedCount++;
+            }
+            if (uploadedCount) {
+                await loadOnlineXrays();
+                toast(`${t("xrayUploaded")} (${uploadedCount})`);
+            }
+        } catch (error) {
+            if (uploadedCount) await loadOnlineXrays();
+            toast(error.message || t("errorOccurred"));
+        } finally {
+            state.xraySaving = false;
+        }
+        return;
+    }
+
+    try {
+        for (const file of validFiles) {
+            const base64Data = await blobToBase64(file);
+            const createdId = await dbPut("xrays", {
+                patientId: patient.id,
+                filename: file.name,
+                base64Data,
+                date: today(),
+                time: new Date().toTimeString().slice(0, 5),
+                type: xrayType,
+                toothTag: toothNumber,
+                notes,
+            });
+            if (xrayType === "before" && createdId) state.beforeAfterBeforeId = createdId;
+            if (xrayType === "after" && createdId) state.beforeAfterAfterId = createdId;
+            uploadedCount++;
+        }
+        if (uploadedCount) {
+            await refresh();
+            toast(`${t("xrayUploaded")} (${uploadedCount})`);
+        }
+    } catch (error) {
+        console.error("Image upload failed:", error);
+        if (uploadedCount) await refresh();
+        toast(t("unableProcessXray"));
+    }
+}
+
+async function handleXrayUploadFile(file, overrideOptions = null) {
     if (!file) return;
 
     const extension = (file.name.split(".").pop() || "").toLowerCase();
@@ -500,9 +744,13 @@ async function handleXrayUploadFile(file) {
 
     if (!canModifyXrays()) return;
 
-    const xrayType = $("#xrayType")?.value || "other";
-    const toothNumber = Number($("#xrayToothNumber")?.value) || null;
-    const notes = $("#xrayNotes")?.value.trim() || "";
+    const xrayType = overrideOptions?.type || $("#xrayType")?.value || "other";
+    const toothNumber = overrideOptions && "toothNumber" in overrideOptions
+        ? overrideOptions.toothNumber
+        : (Number($("#xrayToothNumber")?.value) || null);
+    const notes = overrideOptions && "notes" in overrideOptions
+        ? (overrideOptions.notes || "")
+        : ($("#xrayNotes")?.value.trim() || "");
 
     if (window.AERODENT_ONLINE) {
         if (state.xraySaving) return;
@@ -516,9 +764,12 @@ async function handleXrayUploadFile(file) {
             formData.append("date", today());
             formData.append("time", new Date().toTimeString().slice(0, 5));
 
-            await window.AERODENT_API.post(`/api/patients/${patient.id}/x-rays`, formData);
+            const created = await window.AERODENT_API.post(`/api/patients/${patient.id}/x-rays`, formData);
+            const createdId = created?.data?.id || null;
+            if (xrayType === "before" && createdId) state.beforeAfterBeforeId = createdId;
+            if (xrayType === "after" && createdId) state.beforeAfterAfterId = createdId;
             await loadOnlineXrays();
-            toast(t("xrayUploaded") || "X-ray uploaded successfully.");
+            toast(t("xrayUploaded") || "Image uploaded successfully.");
         } catch (error) {
             toast(error.message || t("errorOccurred"));
         } finally {
@@ -528,9 +779,9 @@ async function handleXrayUploadFile(file) {
     }
 
     try {
-        // Stored exactly as selected: no resizing or re-encoding (X-rays must stay lossless).
+        // Stored exactly as selected: no resizing or re-encoding (images must stay lossless).
         const base64Data = await blobToBase64(file);
-        await dbPut("xrays", {
+        const createdId = await dbPut("xrays", {
             patientId: patient.id,
             filename: file.name,
             base64Data,
@@ -540,10 +791,12 @@ async function handleXrayUploadFile(file) {
             toothTag: toothNumber,
             notes,
         });
+        if (xrayType === "before" && createdId) state.beforeAfterBeforeId = createdId;
+        if (xrayType === "after" && createdId) state.beforeAfterAfterId = createdId;
         await refresh();
         toast(t("xrayUploaded"));
     } catch (error) {
-        console.error("X-ray upload failed:", error);
+        console.error("Image upload failed:", error);
         toast(t("unableProcessXray"));
     }
 }
