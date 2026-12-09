@@ -83,3 +83,7 @@ instance/
 # Local AI tooling & marketing creatives
 .claude/
 marketing/
+
+# Keep only the root README.md in git
+*.md
+!/README.md
