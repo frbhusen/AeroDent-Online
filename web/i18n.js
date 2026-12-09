@@ -2279,6 +2279,16 @@ I18N.ar.clinicalXraysTitle = "الأشعة والصور السريرية";
 I18N.en.noImagesYet = "No images uploaded yet.";
 I18N.ar.noImagesYet = "لم يتم رفع صور بعد.";
 
+I18N.en.demoDescription = "This demo edition includes limited features";
+I18N.en.sideBySide = "Side by side";
+I18N.ar.sideBySide = "جنباً إلى جنب";
+I18N.en.compareSlider = "Slider";
+I18N.ar.compareSlider = "شريط مقارنة";
+I18N.en.printComparison = "Print comparison";
+I18N.ar.printComparison = "طباعة المقارنة";
+I18N.en.dragToCompare = "Drag slider to compare Before & After";
+I18N.ar.dragToCompare = "اسحب الشريط للمقارنة بين قبل وبعد";
+
 function t(key) {
   return I18N[currentLanguage]?.[key] || I18N.en?.[key] || key;
 }

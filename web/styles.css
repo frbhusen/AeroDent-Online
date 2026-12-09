@@ -3385,6 +3385,120 @@ textarea {
   background: var(--danger);
 }
 
+.ba-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ba-mode-switch {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ba-slider-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ba-slider-pickers .before-after-select {
+  max-width: 100%;
+  width: 100%;
+}
+
+.ba-slider-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid var(--line);
+  user-select: none;
+  touch-action: none;
+}
+
+.ba-slider-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ba-slider-before {
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
+
+.ba-slider-tag {
+  position: absolute;
+  top: 12px;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+}
+
+.ba-tag-left { left: 12px; }
+.ba-tag-right { right: 12px; }
+
+.ba-slider-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos, 50%);
+  width: 3px;
+  transform: translateX(-50%);
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(15, 23, 42, 0.45);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ba-slider-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--primary-strong);
+  border: 2px solid var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.3);
+}
+
+.ba-slider-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+}
+
+.ba-slider-hint {
+  text-align: center;
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.ba-print-sheet {
+  display: none;
+}
+
 .before-after-empty {
   display: flex;
   flex-direction: column;
@@ -4267,16 +4381,18 @@ body.is-super-admin .main {
     display: block !important;
   }
 
-  /* Hide non-target cards in both Invoice and Prescription print modes */
+  /* Hide non-target cards in Invoice, Prescription, and Before/After print modes */
   body.printing-invoice .card:not(.invoice-print),
   body.printing-prescription .card:not(.prescription-print),
-  body.printing-prescription .prescription-print:not(.active) {
+  body.printing-prescription .prescription-print:not(.active),
+  body.printing-before-after .card:not(.ba-print-sheet) {
     display: none !important;
   }
 
-  /* Identical document frame for both Invoice and Prescription printouts */
+  /* Identical document frame for Invoice, Prescription, and Before/After printouts */
   body.printing-invoice .invoice-print,
-  body.printing-prescription .prescription-print.active {
+  body.printing-prescription .prescription-print.active,
+  body.printing-before-after .ba-print-sheet {
     display: block !important;
     background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
@@ -4286,6 +4402,56 @@ body.is-super-admin .main {
     padding: 12mm 14mm !important;
     margin: 6mm auto !important;
     max-width: 190mm !important;
+  }
+
+  body.printing-before-after .ba-print-patient {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+    margin: 10px 0 14px;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  body.printing-before-after .ba-print-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  body.printing-before-after .ba-print-col {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 10px;
+    background: #ffffff !important;
+  }
+
+  body.printing-before-after .ba-print-col-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  body.printing-before-after .ba-print-col img {
+    width: 100% !important;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+
+  body.printing-before-after .ba-print-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #475569;
   }
 
   /* Unified Themed Print Header */

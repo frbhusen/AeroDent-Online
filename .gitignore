@@ -58,3 +58,28 @@ leads.csv
 standalone/_frontend_blob.py
 standalone/tools/node_modules/
 standalone/tools/package-lock.json
+
+# Virtual environments & Python test/coverage caches
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases, Flask instance & logs
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
+
+# Android build outputs & native cache
+*.apk
+*.aab
+/mobile/android/app/.cxx/
+
+# Local AI tooling & marketing creatives
+.claude/
+marketing/

@@ -58,6 +58,9 @@ const state = {
     xrayReadOnly: false,
     beforeAfterBeforeId: null,
     beforeAfterAfterId: null,
+    beforeAfterViewMode: "side",
+    beforeAfterSliderPos: 50,
+    printingBeforeAfter: false,
 
     // Invoices
     invoicePage: 1,

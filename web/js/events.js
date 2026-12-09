@@ -713,6 +713,28 @@ function bindXrayEvents() {
             render();
         };
     }
+
+    $$("[data-ba-mode]").forEach((btn) => {
+        btn.onclick = () => {
+            state.beforeAfterViewMode = btn.dataset.baMode === "slider" ? "slider" : "side";
+            render();
+        };
+    });
+
+    const baSliderRange = $("#baSliderRange");
+    const baSliderWrap = $("#baSliderWrap");
+    if (baSliderRange && baSliderWrap) {
+        baSliderRange.oninput = () => {
+            const val = Number(baSliderRange.value);
+            state.beforeAfterSliderPos = val;
+            baSliderWrap.style.setProperty("--pos", `${val}%`);
+        };
+    }
+
+    const printBaBtn = $("#printBeforeAfterBtn");
+    if (printBaBtn && typeof printBeforeAfter === "function") {
+        printBaBtn.onclick = () => printBeforeAfter();
+    }
 }
 
 

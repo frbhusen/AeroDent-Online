@@ -45,7 +45,7 @@ function localizeTimelineEvent(event) {
         treatment: ["Treatment", "treatment"],
         "treatment-plan": ["Treatment Plan", "treatmentPlan"],
         prescription: ["Prescription", "prescriptions"],
-        xray: ["X-ray", "xrays"],
+        xray: ["Image", "xrays"],
     };
     const localized = { ...event };
     const fallback = fallbackTitles[event.type];

@@ -166,6 +166,102 @@ function renderBeforeAfterPane(kind, items, selectedId, editable, acceptAttr) {
     `;
 }
 
+function renderBeforeAfterSlider(activeBefore, activeAfter, beforeImages, afterImages) {
+    const beforeSrc = window.AERODENT_ONLINE ? activeBefore.imageUrl : activeBefore.base64Data;
+    const afterSrc = window.AERODENT_ONLINE ? activeAfter.imageUrl : activeAfter.base64Data;
+    const pos = Math.max(0, Math.min(100, Number(state.beforeAfterSliderPos ?? 50)));
+
+    const pickersHtml = (beforeImages.length > 1 || afterImages.length > 1)
+        ? `<div class="ba-slider-pickers">
+            <div class="field">
+                <label>${t("before")}</label>
+                <select id="compareBeforeSelect" class="before-after-select">
+                    ${beforeImages.map((item, idx) => {
+                        const label = [item.filename || `${t("before")} #${idx + 1}`, item.date].filter(Boolean).join(" · ");
+                        return `<option value="${item.id}" ${item.id === activeBefore.id ? "selected" : ""}>${esc(label)}</option>`;
+                    }).join("")}
+                </select>
+            </div>
+            <div class="field">
+                <label>${t("after")}</label>
+                <select id="compareAfterSelect" class="before-after-select">
+                    ${afterImages.map((item, idx) => {
+                        const label = [item.filename || `${t("after")} #${idx + 1}`, item.date].filter(Boolean).join(" · ");
+                        return `<option value="${item.id}" ${item.id === activeAfter.id ? "selected" : ""}>${esc(label)}</option>`;
+                    }).join("")}
+                </select>
+            </div>
+        </div>`
+        : "";
+
+    return `
+        ${pickersHtml}
+        <div class="ba-slider-wrap" id="baSliderWrap" dir="ltr" style="--pos: ${pos}%;">
+            <img class="ba-slider-img ba-slider-after" src="${afterSrc}" alt="${esc(activeAfter.filename || t("after"))}" draggable="false">
+            <img class="ba-slider-img ba-slider-before" src="${beforeSrc}" alt="${esc(activeBefore.filename || t("before"))}" draggable="false">
+            <span class="before-after-badge is-before ba-slider-tag ba-tag-left">${t("before")}</span>
+            <span class="before-after-badge is-after ba-slider-tag ba-tag-right">${t("after")}</span>
+            <div class="ba-slider-divider" aria-hidden="true">
+                <span class="ba-slider-handle">↔</span>
+            </div>
+            <input id="baSliderRange" class="ba-slider-range" type="range" min="0" max="100" value="${pos}" aria-label="${t("dragToCompare")}">
+        </div>
+        <p class="muted ba-slider-hint">${t("dragToCompare")}</p>
+    `;
+}
+
+function renderBeforeAfterPrintSheet(patient, activeBefore, activeAfter) {
+    if (!patient || (!activeBefore && !activeAfter)) return "";
+    const beforeSrc = activeBefore ? (window.AERODENT_ONLINE ? activeBefore.imageUrl : activeBefore.base64Data) : "";
+    const afterSrc = activeAfter ? (window.AERODENT_ONLINE ? activeAfter.imageUrl : activeAfter.base64Data) : "";
+    return `
+        <section class="card ba-print-sheet print-only">
+            ${typeof renderPrintHeader === "function" ? renderPrintHeader({ docTitle: t("beforeAfter"), dateStr: today(), badgeText: patient.name }) : ""}
+            <div class="ba-print-patient">
+                <div><strong>${t("patient")}:</strong> ${esc(patient.name || "")}</div>
+                ${patient.phone ? `<div><strong>${t("phone")}:</strong> ${esc(patient.phone)}</div>` : ""}
+            </div>
+            <div class="ba-print-grid">
+                <div class="ba-print-col">
+                    <div class="ba-print-col-head">
+                        <span class="before-after-badge is-before">${t("before")}</span>
+                        ${activeBefore ? `<span class="muted">${formatXrayTimestamp(activeBefore)}</span>` : ""}
+                    </div>
+                    ${activeBefore ? `<img src="${beforeSrc}" alt="${esc(activeBefore.filename || t("before"))}">` : `<p class="muted">${t("noBeforeImages")}</p>`}
+                    ${activeBefore?.notes ? `<p class="ba-print-note">${esc(activeBefore.notes)}</p>` : ""}
+                </div>
+                <div class="ba-print-col">
+                    <div class="ba-print-col-head">
+                        <span class="before-after-badge is-after">${t("after")}</span>
+                        ${activeAfter ? `<span class="muted">${formatXrayTimestamp(activeAfter)}</span>` : ""}
+                    </div>
+                    ${activeAfter ? `<img src="${afterSrc}" alt="${esc(activeAfter.filename || t("after"))}">` : `<p class="muted">${t("noAfterImages")}</p>`}
+                    ${activeAfter?.notes ? `<p class="ba-print-note">${esc(activeAfter.notes)}</p>` : ""}
+                </div>
+            </div>
+            ${typeof renderPrintFooter === "function" ? renderPrintFooter() : ""}
+        </section>
+    `;
+}
+
+function printBeforeAfter() {
+    state.printingBeforeAfter = true;
+    document.body.classList.add("printing-before-after");
+    render();
+    const finish = () => {
+        window.onafterprint = null;
+        document.body.classList.remove("printing-before-after");
+        state.printingBeforeAfter = false;
+        render();
+    };
+    if (typeof NativeShell !== "undefined" && NativeShell.available && typeof printPage === "function") {
+        setTimeout(() => printPage(t("beforeAfter")).then(finish), 80);
+        return;
+    }
+    window.onafterprint = finish;
+    setTimeout(() => window.print(), 80);
+}
+
 function renderXrays() {
     const patient = selectedXrayPatient();
     const images = window.AERODENT_ONLINE
@@ -181,7 +277,23 @@ function renderXrays() {
     const acceptAttr = window.AERODENT_ONLINE ? XRAY_ACCEPT_ONLINE : XRAY_ACCEPT_OFFLINE;
 
     let beforeAfterHtml = "";
+    let printSheetHtml = "";
     if (patient) {
+        const activeBefore = beforeImages.find((item) => item.id === state.beforeAfterBeforeId) || beforeImages[0] || null;
+        const activeAfter = afterImages.find((item) => item.id === state.beforeAfterAfterId) || afterImages[0] || null;
+        const canCompare = Boolean(activeBefore && activeAfter);
+        const viewMode = canCompare && state.beforeAfterViewMode === "slider" ? "slider" : "side";
+
+        const baHeadControls = canCompare ? `
+            <div class="ba-head-controls">
+                <div class="ba-mode-switch" role="group" aria-label="${t("beforeAfter")}">
+                    <button type="button" class="button button-sm ${viewMode === "side" ? "button-primary" : "button-ghost"}" data-ba-mode="side">${t("sideBySide")}</button>
+                    <button type="button" class="button button-sm ${viewMode === "slider" ? "button-primary" : "button-ghost"}" data-ba-mode="slider">${t("compareSlider")}</button>
+                </div>
+                <button type="button" class="button button-ghost button-sm" id="printBeforeAfterBtn">🖨️ ${t("printComparison")}</button>
+            </div>
+        ` : `<span class="badge">${beforeImages.length + afterImages.length}</span>`;
+
         const baToolbarHtml = editable ? `
             <div class="before-after-toolbar">
                 <input id="beforeAfterNotes" type="text" class="before-after-note-input" placeholder="${t("beforeAfterNotesPlaceholder")}">
@@ -198,6 +310,13 @@ function renderXrays() {
             </div>
         ` : readOnly;
 
+        const baBodyHtml = viewMode === "slider"
+            ? renderBeforeAfterSlider(activeBefore, activeAfter, beforeImages, afterImages)
+            : `<div class="before-after-compare">
+                ${renderBeforeAfterPane("before", beforeImages, state.beforeAfterBeforeId, editable, acceptAttr)}
+                ${renderBeforeAfterPane("after", afterImages, state.beforeAfterAfterId, editable, acceptAttr)}
+            </div>`;
+
         beforeAfterHtml = `
             <section class="card before-after-section">
                 <div class="card-heading">
@@ -205,15 +324,16 @@ function renderXrays() {
                         <h3>${t("beforeAfter")}</h3>
                         <p class="muted">${t("beforeAfterSubtitle")}</p>
                     </div>
-                    <span class="badge">${beforeImages.length + afterImages.length}</span>
+                    ${baHeadControls}
                 </div>
                 ${baToolbarHtml}
-                <div class="before-after-compare">
-                    ${renderBeforeAfterPane("before", beforeImages, state.beforeAfterBeforeId, editable, acceptAttr)}
-                    ${renderBeforeAfterPane("after", afterImages, state.beforeAfterAfterId, editable, acceptAttr)}
-                </div>
+                ${baBodyHtml}
             </section>
         `;
+
+        if (canCompare) {
+            printSheetHtml = renderBeforeAfterPrintSheet(patient, activeBefore, activeAfter);
+        }
     }
 
     let uploadFormHtml = "";
@@ -299,6 +419,7 @@ function renderXrays() {
             </section>
 
             ${beforeAfterHtml}
+            ${printSheetHtml}
 
             ${patient ? `
                 <section class="card">
