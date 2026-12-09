@@ -218,6 +218,58 @@ function renderAppointments() {
     `;
 }
 
+function renderTimeFieldWithQuarters(name, value) {
+    const safeVal = esc(value || "10:00");
+    return `
+        <div class="time-picker-wrap">
+            <input type="time" name="${name}" required value="${safeVal}">
+            <div class="time-quick-row">
+                <button type="button" class="time-chip" data-time-delta="-15">-15m</button>
+                <button type="button" class="time-chip" data-time-min="00">:00</button>
+                <button type="button" class="time-chip" data-time-min="15">:15</button>
+                <button type="button" class="time-chip" data-time-min="30">:30</button>
+                <button type="button" class="time-chip" data-time-min="45">:45</button>
+                <button type="button" class="time-chip" data-time-delta="15">+15m</button>
+            </div>
+        </div>
+    `;
+}
+
+function bindTimeQuarterButtons(form) {
+    if (!form) return;
+    const input = form.querySelector('input[type="time"][name="startTime"]');
+    if (!input) return;
+
+    const syncActive = () => {
+        const currentMin = (input.value || "10:00").split(":")[1] || "00";
+        form.querySelectorAll("[data-time-min]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.timeMin === currentMin);
+        });
+    };
+
+    form.querySelectorAll("[data-time-min]").forEach((btn) => {
+        btn.onclick = () => {
+            const [h] = (input.value || "10:00").split(":");
+            const hour = String(Number(h) || 0).padStart(2, "0");
+            input.value = `${hour}:${btn.dataset.timeMin}`;
+            syncActive();
+        };
+    });
+
+    form.querySelectorAll("[data-time-delta]").forEach((btn) => {
+        btn.onclick = () => {
+            const delta = Number(btn.dataset.timeDelta) || 0;
+            const mins = timeToMinutes(input.value || "10:00");
+            const next = Math.max(0, Math.min(23 * 60 + 45, mins + delta));
+            input.value = minutesToTime(next);
+            syncActive();
+        };
+    });
+
+    input.addEventListener("input", syncActive);
+    syncActive();
+}
+
 async function addAppointment() {
     if (window.AERODENT_ONLINE && (!state.doctorsList || !state.doctorsList.length)) {
         await loadOnlineDoctors();
@@ -265,7 +317,7 @@ async function addAppointment() {
             </div>
             <div class="field">
                 <label>${t("time")}</label>
-                <input type="time" name="startTime" required value="10:00">
+                ${renderTimeFieldWithQuarters("startTime", "10:00")}
             </div>
             <div class="field">
                 <label>${t("slot")}</label>
@@ -292,6 +344,8 @@ async function addAppointment() {
             </div>
         </form>`
     );
+
+    bindTimeQuarterButtons($("#appointmentForm"));
 
     $("#appointmentForm").onsubmit = async (event) => {
         event.preventDefault();
@@ -374,7 +428,7 @@ async function editAppointment(id) {
             </div>
             <div class="field">
                 <label>${t("time")}</label>
-                <input type="time" name="startTime" required value="${timeValue}">
+                ${renderTimeFieldWithQuarters("startTime", timeValue)}
             </div>
             <div class="field">
                 <label>${t("slot")}</label>
@@ -403,6 +457,8 @@ async function editAppointment(id) {
             </div>
         </form>`
     );
+
+    bindTimeQuarterButtons($("#editAppointmentForm"));
 
     $("#editAppointmentForm").onsubmit = async (event) => {
         event.preventDefault();

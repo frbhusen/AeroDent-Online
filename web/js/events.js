@@ -514,9 +514,13 @@ function bindAppointmentEvents() {
             e.dataTransfer.setData("application/json", JSON.stringify({ type: "appointment", id: apptId }));
             e.dataTransfer.effectAllowed = "move";
             el.classList.add("is-dragging");
+            requestAnimationFrame(() => {
+                $(".agenda")?.classList.add("is-agenda-dragging");
+            });
         };
         el.ondragend = () => {
             el.classList.remove("is-dragging");
+            $(".agenda")?.classList.remove("is-agenda-dragging");
             $$(".is-slot-dragover").forEach((s) => s.classList.remove("is-slot-dragover"));
             $$(".is-day-dragover").forEach((d) => d.classList.remove("is-day-dragover"));
         };
@@ -529,9 +533,13 @@ function bindAppointmentEvents() {
             e.dataTransfer.setData("application/json", JSON.stringify({ type: "waitlist", id: waitlistId }));
             e.dataTransfer.effectAllowed = "copyMove";
             el.classList.add("is-dragging");
+            requestAnimationFrame(() => {
+                $(".agenda")?.classList.add("is-agenda-dragging");
+            });
         };
         el.ondragend = () => {
             el.classList.remove("is-dragging");
+            $(".agenda")?.classList.remove("is-agenda-dragging");
             $$(".is-slot-dragover").forEach((s) => s.classList.remove("is-slot-dragover"));
             $$(".is-day-dragover").forEach((d) => d.classList.remove("is-day-dragover"));
         };
@@ -552,6 +560,7 @@ function bindAppointmentEvents() {
         slot.ondrop = async (e) => {
             e.preventDefault();
             slot.classList.remove("is-slot-dragover");
+            $(".agenda")?.classList.remove("is-agenda-dragging");
             try {
                 const raw = e.dataTransfer.getData("application/json") || e.dataTransfer.getData("text/plain");
                 if (!raw) return;
